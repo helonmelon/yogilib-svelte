@@ -30,7 +30,7 @@
     busy = $state(false),
     size = $state(21),
     spacing = $state(1.9),
-    width = $state('100%'),
+    width = $state('800px'),
     split = $state(false),
     query = $state(''),
     found = $state(0),
@@ -43,6 +43,18 @@
     progress = $state<Progress>({ position: 0, version: 0 }),
     conflict = $state<Progress | null>(null);
   let confirmDelete = $state(false), deleting = $state(false);
+  // Closed in server HTML so phones don't start with a long contents list;
+  // opened on wider screens after mount, where it sits in a sidebar.
+  let tocOpen = $state(false),
+    currentId = $state('');
+  const readingMinutes = $derived(
+    Math.max(1, Math.round((doc.body_text || '').split(/\s+/).filter(Boolean).length / 200)),
+  );
+  const widths = [
+    { value: '640px', label: 'Narrow' },
+    { value: '800px', label: 'Comfortable' },
+    { value: '100%', label: 'Wide' },
+  ];
   let matches: Range[] = [];
   function status(e: unknown) {
     message = e instanceof Error ? e.message : String(e);
@@ -321,8 +333,21 @@
       );
       size = Number(prefs.size) || 21;
       spacing = Number(prefs.spacing) || 1.9;
-      width = prefs.width || '100%';
+      width = prefs.width || '800px';
     } catch {}
+    tocOpen = matchMedia('(min-width: 701px)').matches;
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          if (e.isIntersecting) currentId = (e.target as HTMLElement).id;
+      },
+      { rootMargin: '-15% 0px -75% 0px' },
+    );
+    tick().then(() =>
+      body
+        ?.querySelectorAll('h1[id],h2[id],h3[id],h4[id]')
+        .forEach((h) => spy.observe(h)),
+    );
     refreshNotes();
     if (user)
       cachedProgress(user.id, doc.id)
@@ -351,6 +376,7 @@
     document.addEventListener('selectionchange', selection);
     return () => {
       alive = false;
+      spy.disconnect();
       document.removeEventListener('selectionchange', selection);
       const css = CSS as any;
       for (const key of ['yogilib-search', 'yogilib-active', 'yogilib-notes'])
@@ -365,19 +391,30 @@
     content={doc.description}
   /></svelte:head
 >
-<div class="reader-grid">
+<div class="reader-grid" style={`--measure:${width}`}>
+  <a class="back-link" href="/"
+    ><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
+      ><path d="M19 12H5m6-6-6 6 6 6" /></svg
+    >{$t('Archive')}</a
+  >
   <aside class="contents">
-    <details open>
+    <details bind:open={tocOpen}>
       <summary>{$t('Table of contents')}</summary>
-      <nav>
+      <nav aria-label={$t('Table of contents')}>
         {#each toc as h}<a
             class:sub={h.level === 'H3' || h.level === 'H4'}
-            href={'#' + h.id}>{h.text}</a
+            class:current={h.id === currentId}
+            aria-current={h.id === currentId ? 'location' : undefined}
+            href={'#' + h.id}
+            onclick={() => {
+              if (!matchMedia('(min-width: 701px)').matches) tocOpen = false;
+            }}>{h.text}</a
           >{/each}
       </nav>
     </details>
   </aside>
   <section class="reader-main">
+    <div class="reading-progress" aria-hidden="true"></div>
     <div class="reader-meta">
       <span class="tag">{$t(doc.category)}</span><span
         >{doc.lang} · {doc.script}</span
@@ -395,13 +432,13 @@
     <h1 class="document-title">{doc.title_np || doc.title}</h1>
     {#if doc.title_np}<p class="document-subtitle">{doc.title}</p>{/if}
     <p class="byline">
-      {doc.orig_author_np || doc.orig_author}
-      {doc.orig_year
-        ? '· ' +
-          [doc.orig_year, doc.orig_month, doc.orig_day]
+      {#if doc.orig_author_np || doc.orig_author}<span
+          >{doc.orig_author_np || doc.orig_author}</span
+        >{/if}{#if doc.orig_year}<span
+          >{[doc.orig_year, doc.orig_month, doc.orig_day]
             .filter(Boolean)
-            .join('-')
-        : ''}
+            .join('-')}</span
+        >{/if}<span>{readingMinutes} {$t('min read')}</span>
     </p>
     <p class="description">{doc.description}</p>
     <div class="download-bar">
@@ -513,20 +550,23 @@
         find();
       }}
     >
-      <label
-        >{$t('Find in document')}<input
+      <label for="find-in-document">{$t('Find in document')}</label>
+      <div class="find-row">
+        <input
+          id="find-in-document"
           type="search"
           bind:value={query}
           maxlength="200"
-        /></label
-      >
-      <div class="tool-buttons">
-        <button>{$t('Find')}</button><button
+        /><button class="sr-only">{$t('Find')}</button><button
           type="button"
+          class="icon-button"
           aria-label="Previous match"
           onclick={() => focus(-1)}>↑</button
-        ><button type="button" aria-label="Next match" onclick={() => focus(1)}
-          >↓</button
+        ><button
+          type="button"
+          class="icon-button"
+          aria-label="Next match"
+          onclick={() => focus(1)}>↓</button
         >
       </div>
       <output aria-live="polite"
@@ -535,7 +575,9 @@
     </form>
     <h2>{$t('Reading tools')}</h2>
     <label
-      >{$t('Font size')}<input
+      ><span class="tool-label"
+        >{$t('Font size')}<output>{size}px</output></span
+      ><input
         type="range"
         min="16"
         max="36"
@@ -543,7 +585,9 @@
         oninput={remember}
       /></label
     ><label
-      >{$t('Line spacing')}<input
+      ><span class="tool-label"
+        >{$t('Line spacing')}<output>{Number(spacing).toFixed(1)}</output></span
+      ><input
         type="range"
         min="1.4"
         max="2.6"
@@ -551,13 +595,19 @@
         bind:value={spacing}
         oninput={remember}
       /></label
-    ><label
-      >{$t('Page width')}<select bind:value={width} onchange={remember}
-        ><option value="640px">{$t('Narrow')}</option><option value="800px"
-          >{$t('Comfortable')}</option
-        ><option value="100%">{$t('Wide')}</option></select
-      ></label
-    >{#if doc.file_path}<button
+    ><div class="tool-group" role="group" aria-labelledby="page-width-label">
+      <span class="tool-label" id="page-width-label">{$t('Page width')}</span>
+      <div class="segmented">
+        {#each widths as w}<button
+            type="button"
+            aria-pressed={width === w.value}
+            onclick={() => {
+              width = w.value;
+              remember();
+            }}>{$t(w.label)}</button
+          >{/each}
+      </div>
+    </div>{#if doc.file_path}<button
         aria-pressed={split}
         onclick={() => (split = !split)}
         >{$t('Original + transcription')}</button

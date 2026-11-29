@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the address Vite prints on the computer running this command. The default development server uses PGlite, an embedded PostgreSQL engine, and saves disposable development data under `.local/postgres`.
+Open the address Vite prints on the computer running this command. To watch it from your phone or another device, see [live preview over Tailscale](docs/tailscale-preview.md). The default development server uses PGlite, an embedded PostgreSQL engine, and saves disposable development data under `.local/postgres`.
 
 The archive homepage and `/document/:id` pages are public. Sign-in has two paths: **Continue with Google** is a disabled placeholder, and **Contributor login** (`/contributor-login`) takes an email and password. In PGlite development mode the contributor page also shows reader, uploader and admin demo buttons; those accounts exist only there. The sample archive contains a treaty fixture, not the shared live archive. Uploads go to `.local/uploads` unless object storage is explicitly configured. Do not expose demo mode publicly.
 

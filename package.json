@@ -19,7 +19,7 @@
     "mobile:sync": "npm run build:mobile && cap sync",
     "mobile:android": "cap open android",
     "mobile:ios": "cap open ios",
-    "build:offline": "vite build --config vite.offline.config.ts && node scripts/offline-worker.mjs",
+    "build:offline": "svelte-kit sync && vite build --config vite.offline.config.ts && node scripts/offline-worker.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "format": "prettier --write src tests scripts *.ts *.js *.json *.md docs/*.md"
   },

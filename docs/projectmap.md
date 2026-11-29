@@ -44,15 +44,15 @@ src/
 
 Other top-level pieces:
 
-| Path                          | Purpose                                                                                 |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| `migrations/001-platform.sql` | Additive schema for external PostgreSQL; run only via `npm run db:migrate` after review |
-| `scripts/`                    | `migrate.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`                     |
-| `tests/`                      | Vitest: `platform.test.ts` (server workflows), `offline.test.ts` (queue)                |
-| `static/static/`              | Fonts, images, legacy CSS/JS                                                            |
-| `android/`, `ios/`            | Capacitor native projects (`capacitor.config.ts`)                                       |
-| `Dockerfile`, `.env.example`  | Server container and configuration template                                             |
-| `docs/`                       | `architecture.md`, `migration.md`, `verification.md`, `hosting.md`, this map            |
+| Path                          | Purpose                                                                                              |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `migrations/001-platform.sql` | Additive schema for external PostgreSQL; run only via `npm run db:migrate` after review              |
+| `scripts/`                    | `migrate.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`                                  |
+| `tests/`                      | Vitest: `platform.test.ts` (server workflows), `offline.test.ts` (queue)                             |
+| `static/static/`              | Fonts, images, legacy CSS/JS                                                                         |
+| `android/`, `ios/`            | Capacitor native projects (`capacitor.config.ts`)                                                    |
+| `Dockerfile`, `.env.example`  | Server container and configuration template                                                          |
+| `docs/`                       | `architecture.md`, `migration.md`, `verification.md`, `hosting.md`, `tailscale-preview.md`, this map |
 
 ## 3. How a request flows
 

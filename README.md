@@ -76,6 +76,7 @@ Actual native compilation, physical-device testing, signing, app icons, store me
 - Viewer, uploader and admin roles, all enforced on the server.
 - Uploads of original PDFs and images (PDF/PNG/JPEG/WebP, up to 30 MB), with original-file viewing.
 - Rich-text/source editing with an embedded Preeti/ITRANS converter (options dropdown) and a word count.
+- On the upload page, on-device OCR of Nepali and English images with [sanoOCR](https://huggingface.co/ampixa/sanoOCR) v0.2 (research preview); the recognised text can be edited and inserted into the editor. See [OCR](docs/architecture.md#ocr-on-the-upload-page).
 - Private notes and highlights, passage links, reading tools, reading-position save/resume, revision history and restore.
 - Deletion with in-app confirmation: uploaders delete their own documents, admins delete any document, and the admin dashboard can delete all documents.
 - English/Nepali interface; original Nepali/Sanskrit/English archive text is retained.

@@ -769,6 +769,24 @@ main {
 .converter {
   background: #faf5e9;
 }
+.ocr-controls {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap: 1rem;
+  align-items: end;
+}
+/* Same stack as the editor: Hind draws Devanagari digits in Latin shapes, which would hide which script OCR produced. */
+.ocr-panel textarea {
+  font:
+    18px/1.7 system-ui,
+    'Noto Sans Devanagari',
+    sans-serif;
+}
+@media (max-width: 640px) {
+  .ocr-controls {
+    grid-template-columns: 1fr;
+  }
+}
 .converter > select {
   max-width: 300px;
   margin-bottom: 1rem;

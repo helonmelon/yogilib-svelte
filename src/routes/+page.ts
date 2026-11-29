@@ -1,4 +1,4 @@
-import { api, APIError } from '$lib/client/api';
+import { api, APIError } from '#lib/client/api.ts';
 export const load = async ({ fetch, url, parent }: any) => {
   const { session } = await parent();
   try {

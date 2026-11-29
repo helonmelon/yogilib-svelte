@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { t } from '$lib/i18n';
-  import { invalidateAll } from '$app/navigation';
-  import { api } from '$lib/client/api';
-  import { categories } from '$lib/types';
+  import { t } from '#lib/i18n.ts';
+  import { refreshAll } from '$app/navigation';
+  import { api } from '#lib/client/api.ts';
+  import { categories } from '#lib/types.ts';
   import ConfirmDialog from './ConfirmDialog.svelte';
   let { data, admin = false } = $props();
   let deleting = $state<string | null>(null);
@@ -17,7 +17,7 @@
     deleting = id;
     try {
       await api(`documents/${id}`, { method: 'DELETE' });
-      await invalidateAll();
+      await refreshAll();
     } finally {
       deleting = null;
     }

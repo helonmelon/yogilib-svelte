@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { goto, invalidateAll } from '$app/navigation';
-  import { t } from '$lib/i18n';
-  import { send } from '$lib/client/api';
+  import { goto, refreshAll } from '$app/navigation';
+  import { t } from '#lib/i18n.ts';
+  import { send } from '#lib/client/api.ts';
   let { data } = $props();
   let email = $state(''), password = $state(''), error = $state(''), busy = $state(false);
   async function submit(role?: string) {
@@ -9,7 +9,7 @@
     try {
       await send(role ? 'demo' : 'login', role ? { role } : { email, password });
       password = '';
-      await invalidateAll();
+      await refreshAll();
       await goto('/');
     } catch (e) { error = (e as Error).message; }
     finally { busy = false; }

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import ArchiveList from '$lib/components/ArchiveList.svelte';
+  import ArchiveList from '#lib/components/ArchiveList.svelte';
   import { goto } from '$app/navigation';
-  import { api } from '$lib/client/api';
-  import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+  import { api } from '#lib/client/api.ts';
+  import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
   let { data } = $props();
   let busy = $state(false);
   let error = $state('');

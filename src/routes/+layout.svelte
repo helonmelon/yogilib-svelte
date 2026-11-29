@@ -1,11 +1,11 @@
 <script lang="ts">
   import '../app.css';
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
-  import { goto, invalidateAll, beforeNavigate } from '$app/navigation';
-  import { locale, t, dirty } from '$lib/i18n';
-  import { send } from '$lib/client/api';
-  import { clearPrivate, pendingFor, sync } from '$lib/client/offline';
+  import { page } from '$app/state';
+  import { goto, refreshAll, beforeNavigate } from '$app/navigation';
+  import { locale, t, dirty } from '#lib/i18n.ts';
+  import { send } from '#lib/client/api.ts';
+  import { clearPrivate, pendingFor, sync } from '#lib/client/offline.ts';
   let { data, children } = $props();
   let notice = $state('');
   let online = $state(true);
@@ -41,7 +41,7 @@
       await send('logout', {});
       if (user) await clearPrivate(user.id);
       localStorage.removeItem('yogilib-identity');
-      await invalidateAll();
+      await refreshAll();
       await goto('/login');
     } catch (e) {
       notice = (e as Error).message;
@@ -120,7 +120,7 @@
   </div>
 </header>
 <nav class="navigation" aria-label="Main">
-  <a class:active={$page.url.pathname === '/'} href="/">{$t('Archive')}</a
+  <a class:active={page.url.pathname === '/'} href="/">{$t('Archive')}</a
   >{#if user?.role === 'admin' || user?.role === 'uploader'}<a href="/upload"
       >{$t('Upload')}</a
     >{/if}{#if user?.role === 'admin'}<a href="/dashboard">{$t('Dashboard')}</a

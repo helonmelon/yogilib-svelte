@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { goto, invalidateAll } from '$app/navigation';
-  import { t } from '$lib/i18n';
-  import { api, send, assetURL } from '$lib/client/api';
+  import { goto, refreshAll } from '$app/navigation';
+  import { t } from '#lib/i18n.ts';
+  import { api, send, assetURL } from '#lib/client/api.ts';
   import {
     canDelete,
     type ArchiveDocument,
     type Note,
     type Revision,
     type Progress,
-  } from '$lib/types';
+  } from '#lib/types.ts';
   import {
     addNote,
     deleteNote,
@@ -19,7 +19,7 @@
     cachedProgress,
     saveProgress,
     acceptProgress,
-  } from '$lib/client/offline';
+  } from '#lib/client/offline.ts';
   import ConfirmDialog from './ConfirmDialog.svelte';
   let { data } = $props();
   const doc = $derived(data.doc as ArchiveDocument);
@@ -254,7 +254,7 @@
       await send(`documents/${doc.id}/revisions/${id}`, {
         version: doc.version,
       });
-      await invalidateAll();
+      await refreshAll();
       history = await api(`documents/${doc.id}/revisions`);
     } catch (e) {
       status(e);

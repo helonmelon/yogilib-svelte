@@ -1,5 +1,5 @@
 <script>
-  import DocumentEditor from '$lib/components/DocumentEditor.svelte';
+  import DocumentEditor from '#lib/components/DocumentEditor.svelte';
 </script>
 
 <DocumentEditor />

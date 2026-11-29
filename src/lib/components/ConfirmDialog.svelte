@@ -1,12 +1,12 @@
 <script lang="ts">
-  let { open = false, title, message, busy = false, onconfirm, oncancel } = $props<{
+  let { open = false, title, message, busy = false, onconfirm, oncancel }: {
     open: boolean;
     title: string;
     message: string;
     busy?: boolean;
     onconfirm: () => void;
     oncancel: () => void;
-  }>();
+  } = $props();
 </script>
 
 {#if open}

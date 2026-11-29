@@ -1,5 +1,5 @@
 <script lang="ts">
-  import DocumentReader from '$lib/components/DocumentReader.svelte';
+  import DocumentReader from '#lib/components/DocumentReader.svelte';
   let { data } = $props();
 </script>
 

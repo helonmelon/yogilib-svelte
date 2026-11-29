@@ -48,6 +48,27 @@ git pull
 
 Run `npm ci` again if `package-lock.json` changed.
 
+## Windows: run in the background and update automatically
+
+`scripts/preview-windows.ps1` keeps the dev server running hidden, so you can close PowerShell. Every minute it checks GitHub for new commits on the branch you have checked out. When it finds some, it pulls them, runs `npm ci` if `package.json` or `package-lock.json` changed, and restarts the dev server. The open page reloads by itself. Run these from the project folder:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\preview-windows.ps1 start
+```
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\preview-windows.ps1 status
+```
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\preview-windows.ps1 stop
+```
+
+- It follows only the branch that is checked out. To watch another branch, run `stop`, `git checkout <branch-name>`, then `start`.
+- It never overwrites your own edits: if you changed or committed files locally, it logs that and skips the update.
+- Logs: `preview-updater.log` (updates) and `preview-dev.log` (dev server), both in the project folder and ignored by Git.
+- It does not start again after a reboot; run `start` again.
+
 ## Stop the preview
 
 Stop the development server with `Ctrl+C`. `--bg` keeps the Tailscale share configured even after a restart, so remove it when you are done:

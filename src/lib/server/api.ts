@@ -12,6 +12,8 @@ import {
   deleteAllDocuments,
   restoreDocument,
 } from './archive';
+import { listChronicle, verifyChronicle } from './chronicle';
+import { exportArchive } from './export';
 import { saveMedia, removeMedia, mediaResponse } from './storage';
 import type { User } from '../types';
 async function input(request: Request) {
@@ -120,11 +122,42 @@ export async function handleAPI(event: RequestEvent) {
       cookies.delete('yogilib-session', { path: '/' });
       return json({ ok: true });
     }
+    if (path[0] === 'chronicle' && method === 'GET') {
+      requireUser('admin');
+      if (path[1] === 'verify') return json(await verifyChronicle(db));
+      if (path[1]) throw new Failure(404, 'Not found');
+      const after = Number(url.searchParams.get('after') || 0);
+      const limit = Number(url.searchParams.get('limit') || 50);
+      if (
+        !Number.isSafeInteger(after) ||
+        after < 0 ||
+        !Number.isSafeInteger(limit)
+      )
+        throw new Failure(400, 'Invalid page');
+      return json(
+        await listChronicle(db, {
+          after,
+          limit,
+          subject: (url.searchParams.get('subject') || '').slice(0, 40),
+        }),
+      );
+    }
+    if (path[0] === 'export' && method === 'GET' && !path[1]) {
+      requireUser('admin');
+      return json(await exportArchive(db), {
+        headers: {
+          'content-disposition': `attachment; filename="yogilib-export-${new Date().toISOString().slice(0, 10)}.json"`,
+          'cache-control': 'no-store',
+        },
+      });
+    }
     if (path[0] !== 'documents') throw new Failure(404, 'Not found');
     const id = path[1];
     if (id === 'all' && method === 'DELETE') {
       const deleted = await deleteAllDocuments(db, requireUser('admin'));
-      await Promise.all(deleted.files.map((file) => removeMedia(file).catch(() => {})));
+      await Promise.all(
+        deleted.files.map((file) => removeMedia(file).catch(() => {})),
+      );
       return json({ ok: true, deleted: deleted.count });
     }
     if (!id && method === 'GET') {
@@ -262,8 +295,11 @@ export async function handleAPI(event: RequestEvent) {
         );
       }
       if (method === 'POST' && /^\d+$/.test(path[3] || '')) {
+        const admin = requireUser('admin');
         const b = await input(request);
-        return json(await restoreDocument(db, id, path[3], String(b.version)));
+        return json(
+          await restoreDocument(db, id, path[3], String(b.version), admin.id),
+        );
       }
     }
     throw new Failure(405, 'Method not allowed');

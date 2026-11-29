@@ -324,9 +324,15 @@ describe('Archive API and role boundaries', () => {
       'uploader',
     );
     expect(created.status).toBe(201);
-    expect((await call('documents/1', 'DELETE', undefined, 'uploader')).status).toBe(403);
-    expect((await call('documents/all', 'DELETE', undefined, 'uploader')).status).toBe(403);
-    expect((await call('documents/all', 'DELETE', undefined, 'admin')).data.deleted).toBeGreaterThan(0);
+    expect(
+      (await call('documents/1', 'DELETE', undefined, 'uploader')).status,
+    ).toBe(403);
+    expect(
+      (await call('documents/all', 'DELETE', undefined, 'uploader')).status,
+    ).toBe(403);
+    expect(
+      (await call('documents/all', 'DELETE', undefined, 'admin')).data.deleted,
+    ).toBeGreaterThan(0);
     expect((await call('documents/1')).status).toBe(404);
     expect((await call('documents/' + created.data.id)).status).toBe(404);
   });
@@ -348,5 +354,81 @@ describe('Non-destructive migration', () => {
     expect(r.rows[0].quote).toBe('ॐ मूल पाठ');
     expect(r.rows[0].client_key).toBeNull();
     await raw.close();
+  });
+});
+describe('Chronicle and archive export', () => {
+  it('records archive changes in a verifiable hash chain', async () => {
+    const created = await call(
+      'documents',
+      'POST',
+      { title: 'चिरस्थायी अभिलेख', category: 'कागजात', body_html: '<p>ॐ</p>' },
+      'uploader',
+    );
+    expect(created.status).toBe(201);
+    const updated = await call(
+      'documents/' + created.data.id,
+      'PUT',
+      { ...created.data, title: 'चिरस्थायी अभिलेख २' },
+      'admin',
+    );
+    expect(updated.status).toBe(200);
+    expect((await call('chronicle', 'GET', undefined, 'uploader')).status).toBe(
+      403,
+    );
+    expect((await call('chronicle')).status).toBe(401);
+    const log = await call(
+      'chronicle?subject=' + created.data.id,
+      'GET',
+      undefined,
+      'admin',
+    );
+    expect(log.data.map((e: any) => e.kind)).toEqual([
+      'document.create',
+      'document.update',
+    ]);
+    expect(log.data[1].payload.title).toBe('चिरस्थायी अभिलेख २');
+    expect(log.data[1].prev_hash).toBe(log.data[0].hash);
+    const verified = await call('chronicle/verify', 'GET', undefined, 'admin');
+    expect(verified.data.ok).toBe(true);
+    expect(verified.data.count).toBeGreaterThanOrEqual(2);
+  });
+  it('detects tampering with recorded history', async () => {
+    const db = await database();
+    const first = await db.query(
+      'SELECT seq,payload FROM chronicle ORDER BY seq LIMIT 1',
+    );
+    const original = first.rows[0].payload;
+    await db.query('UPDATE chronicle SET payload=$1 WHERE seq=$2', [
+      JSON.stringify({ ...original, title: 'forged' }),
+      first.rows[0].seq,
+    ]);
+    const broken = await call('chronicle/verify', 'GET', undefined, 'admin');
+    expect(broken.data.ok).toBe(false);
+    expect(broken.data.brokenAt).toBe(Number(first.rows[0].seq));
+    await db.query('UPDATE chronicle SET payload=$1 WHERE seq=$2', [
+      JSON.stringify(original),
+      first.rows[0].seq,
+    ]);
+    expect(
+      (await call('chronicle/verify', 'GET', undefined, 'admin')).data.ok,
+    ).toBe(true);
+    // A redacted payload (NULL) keeps the chain verifiable through payload_hash.
+    await db.query('UPDATE chronicle SET payload=NULL WHERE seq=$1', [
+      first.rows[0].seq,
+    ]);
+    expect(
+      (await call('chronicle/verify', 'GET', undefined, 'admin')).data.ok,
+    ).toBe(true);
+  });
+  it('exports the public archive to admins without private data', async () => {
+    expect((await call('export', 'GET', undefined, 'viewer')).status).toBe(403);
+    const exported = await call('export', 'GET', undefined, 'admin');
+    expect(exported.status).toBe(200);
+    expect(exported.data.format).toBe('yogilib-archive');
+    expect(exported.data.chronicle.ok).toBe(true);
+    expect(exported.data.documents.length).toBeGreaterThan(0);
+    const text = JSON.stringify(exported.data);
+    expect(text).not.toContain('password');
+    expect(text).not.toContain('client_key');
   });
 });

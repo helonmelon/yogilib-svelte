@@ -4,7 +4,12 @@
   import { api } from '$lib/client/api';
   import { categories } from '$lib/types';
   import ConfirmDialog from './ConfirmDialog.svelte';
-  let { data, admin = false } = $props();
+  import type { Snippet } from 'svelte';
+  let {
+    data,
+    admin = false,
+    actions,
+  }: { data: any; admin?: boolean; actions?: Snippet } = $props();
   let deleting = $state<string | null>(null);
   let pendingDelete = $state<string | null>(null);
   async function deleteDocument(id: string) {
@@ -30,22 +35,39 @@
       <span class="eyebrow">YOGILIB / COLLECTION</span>
       <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
     </div>
-    <span class="count">{data.total} {$t('Works')}</span>
+    <div class="heading-side">
+      <span class="count">{data.total} {$t('Works')}</span>
+      {@render actions?.()}
+    </div>
   </div>
-  <form class="search" method="GET">
-    <label class="sr-only" for="query">{$t('Search')}</label><input
+  <form class="search" method="GET" role="search">
+    <label class="sr-only" for="query">{$t('Search')}</label><svg
+      class="search-icon"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      ><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg
+    ><input
       id="query"
       name="q"
       type="search"
       value={data.query}
       placeholder="Search titles, passages · शीर्षक, अंश"
-    /><input type="hidden" name="cat" value={data.category} /><button
-      class="primary">{$t('Search')}</button
+    /><input type="hidden" name="cat" value={data.category} /><button class="primary search-submit"
+      ><svg
+        class="search-submit-icon"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+      ><span class="search-submit-label">{$t('Search')}</span></button
     >
   </form>
   <nav class="categories" aria-label="Categories">
     {#each categories as cat}<a
         class:chosen={cat === data.category}
+        aria-current={cat === data.category ? 'true' : undefined}
         href={`?cat=${encodeURIComponent(cat)}&q=${encodeURIComponent(data.query || '')}`}
         >{$t(cat)}</a
       >{/each}

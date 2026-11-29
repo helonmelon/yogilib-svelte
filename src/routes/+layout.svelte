@@ -2,7 +2,12 @@
   import '../app.css';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
-  import { goto, invalidateAll, beforeNavigate } from '$app/navigation';
+  import {
+    goto,
+    invalidateAll,
+    beforeNavigate,
+    onNavigate,
+  } from '$app/navigation';
   import { locale, t, dirty } from '$lib/i18n';
   import { send } from '$lib/client/api';
   import { clearPrivate, pendingFor, sync } from '$lib/client/offline';
@@ -50,6 +55,20 @@
   beforeNavigate(({ cancel }) => {
     if ($dirty && !confirm('You have unsaved changes. Leave this page?'))
       cancel();
+  });
+  // Cross-fade between pages where the browser supports view transitions.
+  onNavigate((navigation) => {
+    if (
+      !document.startViewTransition ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    return new Promise((resolve) => {
+      document.startViewTransition(async () => {
+        resolve();
+        await navigation.complete;
+      });
+    });
   });
   onMount(() => {
     locale.set(
@@ -108,9 +127,31 @@
       height="42"
     /><span>Yogilib<small>योगी नरहरिनाथ</small></span></a
   >
+  <nav class="navigation" aria-label="Main">
+    <a
+      class:active={$page.url.pathname === '/'}
+      aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+      href="/">{$t('Archive')}</a
+    >{#if user?.role === 'admin' || user?.role === 'uploader'}<a
+        class:active={$page.url.pathname === '/upload'}
+        aria-current={$page.url.pathname === '/upload' ? 'page' : undefined}
+        href="/upload">{$t('Upload')}</a
+      >{/if}{#if user?.role === 'admin'}<a
+        class:active={$page.url.pathname === '/dashboard'}
+        aria-current={$page.url.pathname === '/dashboard' ? 'page' : undefined}
+        href="/dashboard">{$t('Dashboard')}</a
+      >{/if}
+  </nav>
   <div class="mast-actions">
+    <span class="nav-status"
+      >{#if !online}<span class="status-pill offline">{$t('Offline')}</span
+        >{:else if user}<button class="quiet" onclick={syncNow}
+          >{$t('Sync now')}{pending ? ` (${pending})` : ''}</button
+        >{/if}</span
+    >
     <label class="sr-only" for="language">Interface language</label><select
       id="language"
+      class="language-select"
       value={$locale}
       onchange={(e) => language(e.currentTarget.value)}
       ><option value="en">English</option><option value="ne">नेपाली</option
@@ -119,19 +160,6 @@
       >{:else}<a class="button" href="/login">{$t('Login')}</a>{/if}
   </div>
 </header>
-<nav class="navigation" aria-label="Main">
-  <a class:active={$page.url.pathname === '/'} href="/">{$t('Archive')}</a
-  >{#if user?.role === 'admin' || user?.role === 'uploader'}<a href="/upload"
-      >{$t('Upload')}</a
-    >{/if}{#if user?.role === 'admin'}<a href="/dashboard">{$t('Dashboard')}</a
-    >{/if}<span class="nav-status"
-    >{#if !online}{$t('Offline')}{:else if user}<button
-        class="quiet"
-        onclick={syncNow}
-        >{$t('Sync now')}{pending ? ` (${pending})` : ''}</button
-      >{/if}</span
-  >
-</nav>
 {#if notice}<div class="notice" role="status">
     {$t(notice)}
     <button class="quiet" onclick={() => (notice = '')}>{$t('Close')}</button>

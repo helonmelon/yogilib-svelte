@@ -25,15 +25,14 @@
   }
 </script>
 
-<div class="section-heading dashboard-actions">
-  <div>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
-  </div>
-  <button class="danger" disabled={busy} onclick={deleteAll}>
-    {busy ? 'Deleting…' : 'Delete all documents'}
-  </button>
-</div>
-<ArchiveList {data} admin />
+{#if error}<p class="error dashboard-error" role="alert">{error}</p>{/if}
+<ArchiveList {data} admin>
+  {#snippet actions()}
+    <button class="danger" disabled={busy} onclick={deleteAll}>
+      {busy ? 'Deleting…' : 'Delete all documents'}
+    </button>
+  {/snippet}
+</ArchiveList>
 <ConfirmDialog
   open={confirmAll}
   title="Delete all documents?"

@@ -91,6 +91,21 @@ const added: Record<string, string> = {
   'Restore this version': 'यो संस्करण पुनःस्थापना गर्नुहोस्',
   'No previous versions yet.': 'अघिल्लो संस्करण छैन।',
   'min read': 'मिनेट पढाइ',
+  Details: 'विवरणहरू',
+  'Edit document': 'कागजात सम्पादन',
+  'Original source': 'मूल स्रोत',
+  Text: 'पाठ',
+  'Nepali typing': 'नेपाली टाइपिङ',
+  'Editor mode': 'सम्पादन मोड',
+  Optional: 'ऐच्छिक',
+  Remove: 'हटाउनुहोस्',
+  'Drop the scan or PDF here': 'स्क्यान वा PDF यहाँ छोड्नुहोस्',
+  'or browse': 'वा छान्नुहोस्',
+  'Saving…': 'सुरक्षित हुँदैछ…',
+  word: 'शब्द',
+  words: 'शब्द',
+  'Choose a PDF, PNG, JPEG or WebP file.': 'PDF, PNG, JPEG वा WebP फाइल छान्नुहोस्।',
+  'The file is larger than 50 MB.': 'फाइल ५० MB भन्दा ठूलो छ।',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

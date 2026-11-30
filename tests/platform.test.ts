@@ -324,11 +324,98 @@ describe('Archive API and role boundaries', () => {
       'uploader',
     );
     expect(created.status).toBe(201);
-    expect((await call('documents/1', 'DELETE', undefined, 'uploader')).status).toBe(403);
-    expect((await call('documents/all', 'DELETE', undefined, 'uploader')).status).toBe(403);
-    expect((await call('documents/all', 'DELETE', undefined, 'admin')).data.deleted).toBeGreaterThan(0);
+    expect(
+      (await call('documents/1', 'DELETE', undefined, 'uploader')).status,
+    ).toBe(403);
+    expect(
+      (await call('documents/all', 'DELETE', undefined, 'uploader')).status,
+    ).toBe(403);
+    expect(
+      (await call('documents/all', 'DELETE', undefined, 'admin')).data.deleted,
+    ).toBeGreaterThan(0);
     expect((await call('documents/1')).status).toBe(404);
     expect((await call('documents/' + created.data.id)).status).toBe(404);
+  });
+  it('journals every change and recovers deleted documents', async () => {
+    const created = await call(
+      'documents',
+      'POST',
+      {
+        title: 'जर्नल परीक्षण',
+        category: 'कागजात',
+        body_html: '<p>मूल पाठ</p>',
+      },
+      'uploader',
+    );
+    const id = created.data.id;
+    for (const who of ['public', 'viewer', 'uploader']) {
+      expect((await call('journal', 'GET', undefined, who)).status).toBe(
+        who === 'public' ? 401 : 403,
+      );
+      expect((await call('export', 'GET', undefined, who)).status).toBe(
+        who === 'public' ? 401 : 403,
+      );
+    }
+    const edited = await call(
+      'documents/' + id,
+      'PUT',
+      { ...created.data, description: 'edited' },
+      'admin',
+    );
+    expect(edited.status).toBe(200);
+    expect(
+      (await call('documents/' + id, 'DELETE', undefined, 'uploader')).status,
+    ).toBe(200);
+    const events = (await call('journal', 'GET', undefined, 'admin')).data;
+    const mine = events.filter((e: any) => e.document_id === id);
+    expect(mine.map((e: any) => e.kind)).toEqual(['delete', 'edit', 'create']);
+    expect(mine[0].title).toBe('जर्नल परीक्षण');
+    expect(mine[0].recovered).toBe(false);
+    // The delete-all in the previous test is journaled too.
+    expect(
+      events.some((e: any) => e.kind === 'delete' && e.document_id === '1'),
+    ).toBe(true);
+    const back = await call(
+      `journal/${mine[0].id}/recover`,
+      'POST',
+      {},
+      'viewer',
+    );
+    expect(back.status).toBe(403);
+    const recovered = await call(
+      `journal/${mine[0].id}/recover`,
+      'POST',
+      {},
+      'admin',
+    );
+    expect(recovered.status).toBe(201);
+    expect(recovered.data.id).toBe(id);
+    expect(recovered.data.description).toBe('edited');
+    expect(recovered.data.body_html).toContain('मूल पाठ');
+    expect(
+      (await call(`journal/${mine[0].id}/recover`, 'POST', {}, 'admin')).status,
+    ).toBe(409);
+    // New documents still get fresh ids after a manual id was put back.
+    const next = await call(
+      'documents',
+      'POST',
+      { title: 'After recovery', category: 'कागजात', body_html: '<p>y</p>' },
+      'admin',
+    );
+    expect(Number(next.data.id)).toBeGreaterThan(Number(id));
+    const after = (await call('journal', 'GET', undefined, 'admin')).data;
+    expect(after.find((e: any) => e.id === mine[0].id).recovered).toBe(true);
+    expect(
+      (await call('journal?before=x', 'GET', undefined, 'admin')).status,
+    ).toBe(400);
+    const exported = await call('export', 'GET', undefined, 'admin');
+    expect(exported.status).toBe(200);
+    expect(exported.data.format).toBe('yogilib-archive');
+    expect(exported.data.documents.some((d: any) => d.id === id)).toBe(true);
+    expect(exported.data.events.length).toBeGreaterThanOrEqual(after.length);
+    const text = JSON.stringify(exported.data);
+    expect(text).not.toContain('password_hash');
+    expect(text).not.toContain('$2');
   });
 });
 describe('Non-destructive migration', () => {
@@ -347,6 +434,17 @@ describe('Non-destructive migration', () => {
     expect(r.rows).toHaveLength(1);
     expect(r.rows[0].quote).toBe('ॐ मूल पाठ');
     expect(r.rows[0].client_key).toBeNull();
+    const applied = await db.query(
+      'SELECT name FROM yogilib_migrations ORDER BY name',
+    );
+    expect(applied.rows.map((x: any) => x.name)).toEqual([
+      '001-platform',
+      '002-journal',
+    ]);
+    expect(
+      (await db.query('SELECT count(*)::int AS n FROM archive_events')).rows[0]
+        .n,
+    ).toBe(0);
     await raw.close();
   });
 });

@@ -3,6 +3,7 @@
   import { goto } from '$app/navigation';
   import { api } from '$lib/client/api';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+  import { t } from '$lib/i18n';
   let { data } = $props();
   let busy = $state(false);
   let error = $state('');
@@ -29,6 +30,7 @@
   <div>
     {#if error}<p class="error" role="alert">{error}</p>{/if}
   </div>
+  <a class="button" href="/dashboard/journal">{$t('Archive journal')}</a>
   <button class="danger" disabled={busy} onclick={deleteAll}>
     {busy ? 'Deleting…' : 'Delete all documents'}
   </button>
@@ -37,8 +39,8 @@
 <ConfirmDialog
   open={confirmAll}
   title="Delete all documents?"
-  message="Every document, note, revision, and reading position will be permanently deleted."
-  busy={busy}
+  message="Every document, note, revision, and reading position will be deleted, and original files removed. Text and details stay in the archive journal and can be recovered there."
+  {busy}
   onconfirm={confirmDeleteAll}
   oncancel={() => (confirmAll = false)}
 />

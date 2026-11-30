@@ -55,7 +55,12 @@ try {
       assert((await r.text()).includes('सुगौली सन्धि'));
     console.log('HTTP 200', path);
   }
-  for (const path of ['/dashboard', '/upload', '/document/1/edit']) {
+  for (const path of [
+    '/dashboard',
+    '/dashboard/journal',
+    '/upload',
+    '/document/1/edit',
+  ]) {
     const r = await fetch(base + path, { redirect: 'manual' });
     assert.equal(r.status, 303, path);
     assert.equal(r.headers.get('location'), '/login', path);
@@ -72,6 +77,7 @@ try {
     '/',
     '/?q=perpetual',
     '/dashboard',
+    '/dashboard/journal',
     '/upload',
     '/document/1/edit',
   ]) {

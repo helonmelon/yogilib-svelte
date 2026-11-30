@@ -1,6 +1,6 @@
 # Yogilib project map
 
-Updated 2026-11-13. A one-page guide to where things live, how a request flows, and what to do next.
+Updated 2026-11-30. A one-page guide to where things live, how a request flows, and what to do next.
 
 ## 1. Pages (what a visitor sees)
 
@@ -11,6 +11,7 @@ Updated 2026-11-13. A one-page guide to where things live, how a request flows, 
 | `/document/:id/edit` | `src/routes/document/[id]/edit/`           | Admins                                                    |
 | `/upload`            | `src/routes/upload/`                       | Uploaders and admins                                      |
 | `/dashboard`         | `src/routes/dashboard/`                    | Admins (includes "Delete all documents")                  |
+| `/dashboard/journal` | `src/routes/dashboard/journal/`            | Admins: change history, recover deletes, export archive   |
 | `/login`             | `src/routes/login/`                        | Google placeholder (disabled) + link to contributor login |
 | `/contributor-login` | `src/routes/contributor-login/`            | Email/password sign-in; demo buttons in PGlite mode       |
 | `/static/docs/:name` | `src/routes/static/docs/[name]/+server.ts` | Legacy original-file URLs (read only)                     |
@@ -29,7 +30,8 @@ src/
 │  │  ├─ api.ts            every API endpoint + role checks
 │  │  ├─ archive.ts        search, sanitising, edits, revisions, deletion
 │  │  ├─ auth.ts           bcrypt passwords, hashed sessions
-│  │  ├─ db.ts             PostgreSQL / PGlite connection, dev seeding
+│  │  ├─ db.ts             PostgreSQL / PGlite connection, migrations, dev seeding
+│  │  ├─ journal.ts        append-only change journal, recovery, export
 │  │  └─ storage.ts        upload validation, local disk or S3
 │  ├─ client/
 │  │  ├─ api.ts            fetch wrapper (uses VITE_API_URL on mobile)
@@ -44,15 +46,15 @@ src/
 
 Other top-level pieces:
 
-| Path                          | Purpose                                                                                 |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| `migrations/001-platform.sql` | Additive schema for external PostgreSQL; run only via `npm run db:migrate` after review |
-| `scripts/`                    | `migrate.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`                     |
-| `tests/`                      | Vitest: `platform.test.ts` (server workflows), `offline.test.ts` (queue)                |
-| `static/static/`              | Fonts, images, legacy CSS/JS                                                            |
-| `android/`, `ios/`            | Capacitor native projects (`capacitor.config.ts`)                                       |
-| `Dockerfile`, `.env.example`  | Server container and configuration template                                             |
-| `docs/`                       | `architecture.md`, `migration.md`, `verification.md`, `hosting.md`, this map            |
+| Path                         | Purpose                                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| `migrations/*.sql`           | Additive schema, applied in name order; external PostgreSQL only via reviewed `npm run db:migrate` |
+| `scripts/`                   | `migrate.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`                                |
+| `tests/`                     | Vitest: `platform.test.ts` (server workflows), `offline.test.ts` (queue)                           |
+| `static/static/`             | Fonts, images, legacy CSS/JS                                                                       |
+| `android/`, `ios/`           | Capacitor native projects (`capacitor.config.ts`)                                                  |
+| `Dockerfile`, `.env.example` | Server container and configuration template                                                        |
+| `docs/`                      | `vision.md`, `architecture.md`, `migration.md`, `verification.md`, `hosting.md`, this map          |
 
 ## 3. How a request flows
 
@@ -82,12 +84,12 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 | Production server | `npm run build && npm start` | External PostgreSQL                              |
 | Mobile client     | `npm run mobile:sync`        | Talks to server via `VITE_API_URL`               |
 
-## 5. Current status (checked 2026-11-13, Node 22)
+## 5. Current status (checked 2026-11-30, Node 22)
 
 | Check                                         | Result                      |
 | --------------------------------------------- | --------------------------- |
 | `npm run check`                               | Pass, 0 errors / 0 warnings |
-| `npm test`                                    | Pass, 19 tests              |
+| `npm test`                                    | Pass, 20 tests              |
 | `npm run build`                               | Pass                        |
 | `MOBILE_VALIDATE_ONLY=1 npm run build:mobile` | Pass                        |
 | `npm run test:smoke`                          | Pass                        |
@@ -99,8 +101,8 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 2. **Decide on downloads.** The download button is gone but `download()` in `lib/client/offline.ts` and the `src/offline/` reader remain. Either restore a download button in `DocumentReader.svelte` or remove the dead code (and the cold-start offline shell, service worker and related tests).
 3. **Tidy leftovers.** Unused strings in `src/lib/i18n.ts` (Downloads, Excerpts, Mission, Store, …) and unused HTML in `src/lib/content/` (about, mission, works, similar, excerpt).
 4. **Login.** Either implement Google sign-in (server-side OAuth in `lib/server/auth.ts` + `api.ts`) or hide the disabled button. Localise the new login page strings through `$t(...)` (they are currently hard-coded English).
-5. **Safety on "Delete all documents".** It is permanent and also deletes originals; consider a typed confirmation and making sure backups exist before using it on the live archive.
-6. **Migration rehearsal.** Copy the live Neon archive to a development branch, review `migrations/001-platform.sql`, run `npm run db:migrate`, and check stored HTML appearance, passwords, attachments and revisions (see `docs/migration.md`).
+5. **Safety on "Delete all documents".** Text and metadata are now kept in the archive journal and can be recovered one by one, but original files are still removed. Keep originals on delete (see `docs/vision.md`, phase 1) and add a typed confirmation before using it on the live archive.
+6. **Migration rehearsal.** Copy the live Neon archive to a development branch, review `migrations/001-platform.sql` and `002-journal.sql`, run `npm run db:migrate`, and check stored HTML appearance, passwords, attachments and revisions (see `docs/migration.md`).
 7. **Visual and device testing.** Review pages in a real browser (desktop and phone width), then compile and test Android/iOS on devices before any store work.
 8. **Release only with explicit approval.** Production deployment and store submission need separate authorisation.
 

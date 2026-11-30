@@ -17,6 +17,7 @@ Preserve the compact saffron, temple-brown and cream visual language. Translate 
 | `src/lib/server/archive.ts`                | Search, sanitized rendering, revisions and document changes |
 | `src/lib/server/auth.ts`                   | Existing bcrypt passwords and revocable, hashed sessions    |
 | `src/lib/server/storage.ts`                | Validated originals, local/S3 storage and byte ranges       |
+| `src/lib/server/journal.ts`                | Append-only change journal, delete recovery, archive export |
 | `src/lib/client/offline.ts`                | Local private-note cache and sync outbox                    |
 | `src/lib/components/DocumentReader.svelte` | Document tools, notes, history and progress                 |
 | `src/lib/components/DocumentEditor.svelte` | Lazy-loaded Quill, source editing and conversion            |
@@ -24,13 +25,16 @@ Preserve the compact saffron, temple-brown and cream visual language. Translate 
 | `src/lib/converters/`                      | Preeti and ITRANS converters                                |
 | `src/offline/`                             | Small standalone browser cold-start offline reader          |
 | `migrations/001-platform.sql`              | Additive shared database schema                             |
+| `migrations/002-journal.sql`               | Additive `archive_events` journal table                     |
 | `android/`, `ios/`                         | Native Capacitor project scaffolds                          |
 
 ## Runtime and data flow
 
 The website runs on a Node server using SvelteKit’s Node adapter. Its server-side code accesses PostgreSQL and original storage. The mobile build uses SvelteKit’s static adapter with client-side routing; `VITE_API_URL` points it to the same JSON API. Database and S3 credentials stay on the server.
 
-PostgreSQL stores documents, users, private notes, revision snapshots, session hashes and reading positions. Document column names and IDs are preserved. An additive migration adds nullable note idempotency keys, session storage, reading progress and a search index. External-database startup never runs this migration implicitly.
+PostgreSQL stores documents, users, private notes, revision snapshots, session hashes and reading positions. Document column names and IDs are preserved. An additive migration adds nullable note idempotency keys, session storage, reading progress and a search index. External-database startup never runs migrations implicitly.
+
+Every archive change (create, edit, restore, delete, recover) also appends a row with a full document snapshot to `archive_events`, in the same transaction. The journal is never updated or deleted by the app. Admins can recover a deleted document under its original ID from `/dashboard/journal`; its original file is not recovered, because deletes still remove originals. `/api/export` gives admins a JSON bundle of documents and the journal, without accounts, passwords, notes or reading positions. See `docs/vision.md` for the long-term direction.
 
 The default development environment uses the WASM PostgreSQL engine PGlite, not a mocked JSON database. It is single-process development storage, not a substitute for a production PostgreSQL service. It seeds only the development archive.
 

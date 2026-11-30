@@ -78,6 +78,7 @@ Actual native compilation, physical-device testing, signing, app icons, store me
 - Rich-text/source editing with an embedded Preeti/ITRANS converter (options dropdown) and a word count.
 - Private notes and highlights, passage links, reading tools, reading-position save/resume, revision history and restore.
 - Deletion with in-app confirmation: uploaders delete their own documents, admins delete any document, and the admin dashboard can delete all documents.
+- An append-only archive journal of every change. Admins can recover deleted documents (text and details, not original files) and export the archive as JSON from `/dashboard/journal`.
 - English/Nepali interface; original Nepali/Sanskrit/English archive text is retained.
 - Queued private notes and reading-position sync with explicit conflict handling.
 
@@ -86,4 +87,4 @@ Actual native compilation, physical-device testing, signing, app icons, store me
 - The downloads page, informational pages (about, works, mission, similar, store) and the excerpts section have been removed from navigation and routing. Their source content is still in `src/lib/content/`, and the offline download code (`src/lib/client/offline.ts`, `src/offline/`) remains, but the reader no longer offers a download button.
 - Google sign-in, payments, self-registration and password reset are not implemented.
 
-See the [project map](docs/projectmap.md) for where everything lives and what to do next. Read [architecture](docs/architecture.md), [feature validation](docs/verification.md), and [release guidance](docs/migration.md).
+See the [vision and roadmap](docs/vision.md) for long-term direction, and the [project map](docs/projectmap.md) for where everything lives and what to do next. Read [architecture](docs/architecture.md), [feature validation](docs/verification.md), and [release guidance](docs/migration.md).

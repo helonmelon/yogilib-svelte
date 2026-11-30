@@ -12,6 +12,7 @@ import {
   deleteAllDocuments,
   restoreDocument,
 } from './archive';
+import { listEvents, recoverDocument, exportArchive } from './journal';
 import { saveMedia, removeMedia, mediaResponse } from './storage';
 import type { User } from '../types';
 async function input(request: Request) {
@@ -120,11 +121,35 @@ export async function handleAPI(event: RequestEvent) {
       cookies.delete('yogilib-session', { path: '/' });
       return json({ ok: true });
     }
+    if (path[0] === 'journal') {
+      const admin = requireUser('admin');
+      if (path.length === 1 && method === 'GET')
+        return json(
+          await listEvents(db, url.searchParams.get('before') ?? undefined),
+        );
+      if (path[2] === 'recover' && path.length === 3 && method === 'POST')
+        return json(await recoverDocument(db, path[1], admin), {
+          status: 201,
+        });
+      throw new Failure(405, 'Method not allowed');
+    }
+    if (path[0] === 'export' && method === 'GET') {
+      requireUser('admin');
+      const day = new Date().toISOString().slice(0, 10);
+      return json(await exportArchive(db), {
+        headers: {
+          'Content-Disposition': `attachment; filename="yogilib-archive-${day}.json"`,
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
     if (path[0] !== 'documents') throw new Failure(404, 'Not found');
     const id = path[1];
     if (id === 'all' && method === 'DELETE') {
       const deleted = await deleteAllDocuments(db, requireUser('admin'));
-      await Promise.all(deleted.files.map((file) => removeMedia(file).catch(() => {})));
+      await Promise.all(
+        deleted.files.map((file) => removeMedia(file).catch(() => {})),
+      );
       return json({ ok: true, deleted: deleted.count });
     }
     if (!id && method === 'GET') {
@@ -250,7 +275,7 @@ export async function handleAPI(event: RequestEvent) {
       }
     }
     if (path[2] === 'revisions') {
-      requireUser('admin');
+      const admin = requireUser('admin');
       await getDocument(db, id);
       if (method === 'GET') {
         const r = await db.query(
@@ -263,7 +288,9 @@ export async function handleAPI(event: RequestEvent) {
       }
       if (method === 'POST' && /^\d+$/.test(path[3] || '')) {
         const b = await input(request);
-        return json(await restoreDocument(db, id, path[3], String(b.version)));
+        return json(
+          await restoreDocument(db, id, path[3], String(b.version), admin),
+        );
       }
     }
     throw new Failure(405, 'Method not allowed');

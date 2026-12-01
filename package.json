@@ -21,6 +21,7 @@
     "mobile:ios": "cap open ios",
     "build:offline": "vite build --config vite.offline.config.ts && node scripts/offline-worker.mjs",
     "test:smoke": "node scripts/smoke.mjs",
+    "snapshot:verify": "node --import tsx scripts/verify-snapshot.ts",
     "format": "prettier --write src tests scripts *.ts *.js *.json *.md docs/*.md"
   },
   "dependencies": {

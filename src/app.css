@@ -984,3 +984,10 @@ footer a {
   background: #f6df96;
   color: inherit;
 }
+
+.dashboard-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}

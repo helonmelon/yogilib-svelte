@@ -11,6 +11,7 @@ import { safeHTML } from '../src/lib/server/archive';
 import { preetiToUnicode } from '../src/lib/converters/preeti-unicode';
 import { itransToUnicode } from '../src/lib/converters/itrans-unicode';
 import { MAX_UPLOAD_BYTES } from '../src/lib/limits';
+import { verifySnapshot } from '../src/lib/server/snapshot';
 let temp: string;
 const jars: Record<string, Map<string, string>> = {};
 async function call(path: string, method = 'GET', body?: any, who = 'public') {
@@ -315,6 +316,29 @@ describe('Archive API and role boundaries', () => {
     expect(preetiToUnicode('')).toBe('');
     expect(itransToUnicode('namaH shivAya')).toContain('नमः');
     expect(itransToUnicode('OM')).toBe('ॐ');
+  });
+  it('exports a verifiable archive snapshot to admins only', async () => {
+    expect((await call('snapshot')).status).toBe(401);
+    expect((await call('snapshot', 'GET', undefined, 'uploader')).status).toBe(403);
+    const r = await call('snapshot', 'GET', undefined, 'admin');
+    expect(r.status).toBe(200);
+    const s = r.data;
+    expect(s.format).toBe('yogilib-snapshot');
+    expect(s.documents.length).toBeGreaterThan(0);
+    expect(verifySnapshot(s)).toEqual({ ok: true, errors: [] });
+    // Original archive material is preserved; people's data is not included.
+    const raw = JSON.stringify(s);
+    expect(raw).toContain('सुगौली सन्धि');
+    expect(raw).not.toContain('password_hash');
+    expect(raw).not.toContain('@demo.yogilib.invalid');
+    // Survives a round trip through a file and detects tampering.
+    const copy = JSON.parse(raw);
+    expect(verifySnapshot(copy).ok).toBe(true);
+    copy.documents[0].title += ' ';
+    const tampered = verifySnapshot(copy);
+    expect(tampered.ok).toBe(false);
+    expect(tampered.errors[0]).toContain('does not match its hash');
+    expect(verifySnapshot({ format: 'other' }).ok).toBe(false);
   });
   it('allows admins to delete every document but limits uploaders to their own', async () => {
     const created = await call(

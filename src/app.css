@@ -984,3 +984,45 @@ footer a {
   background: #f6df96;
   color: inherit;
 }
+.support {
+  max-width: 640px;
+  margin: 2.5rem auto;
+  padding: 0 1rem;
+}
+.support .lede {
+  font-family: var(--serif);
+  color: var(--muted);
+}
+.support-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.support-form .method {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  margin-bottom: 0.4rem;
+  cursor: pointer;
+}
+.support-form .method.active {
+  border-color: var(--accent);
+  background: var(--cream);
+}
+.support-form .method input {
+  width: auto;
+}
+.contributions {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.contributions th,
+.contributions td {
+  text-align: left;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}

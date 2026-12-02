@@ -1,7 +1,7 @@
 <script lang="ts">
   import '../app.css';
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
+  import { page, navigating } from '$app/stores';
   import {
     goto,
     invalidateAll,
@@ -17,6 +17,16 @@
   let pending = $state(0);
   const user = $derived(data.session?.user);
   const demo = $derived(data.session?.demo);
+  // Show the loading bar only when a navigation takes long enough to notice.
+  let loading = $state(false);
+  $effect(() => {
+    if (!$navigating) {
+      loading = false;
+      return;
+    }
+    const timer = setTimeout(() => (loading = true), 120);
+    return () => clearTimeout(timer);
+  });
   async function syncNow() {
     if (!user || !online) return;
     try {
@@ -164,8 +174,21 @@
     {$t(notice)}
     <button class="quiet" onclick={() => (notice = '')}>{$t('Close')}</button>
   </div>{/if}
-<main id="main">{@render children()}</main>
-<footer>
-  <span>Yogilib — योगी नरहरिनाथको स्मृतिमा (१९७१–२०५९)</span>
-  <nav><a href="mailto:yogilib108@gmail.com">Contact</a></nav>
+{#if loading}<div class="nav-progress" role="progressbar" aria-label={$t('Loading…')}></div>{/if}
+<main id="main" aria-busy={loading}>{@render children()}</main>
+<footer class="site-footer">
+  <div class="footer-brand">
+    <img src="/static/imgs/yogipp.jpeg" alt="" width="36" height="36" />
+    <div>
+      <strong>Yogilib</strong>
+      <span>योगी नरहरिनाथको स्मृतिमा (१९७१–२०५९)</span>
+    </div>
+  </div>
+  <nav aria-label="Footer">
+    <a href="/">{$t('Archive')}</a>
+    <a href="mailto:yogilib108@gmail.com">{$t('Contact')}</a>
+    <button class="quiet to-top" onclick={() => scrollTo({ top: 0, behavior: 'smooth' })}
+      >{$t('Back to top')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button
+    >
+  </nav>
 </footer>

@@ -4,12 +4,15 @@
   import { api } from '$lib/client/api';
   import { categories } from '$lib/types';
   import ConfirmDialog from './ConfirmDialog.svelte';
+  import EmptyState from './EmptyState.svelte';
   import type { Snippet } from 'svelte';
   let {
     data,
     admin = false,
     actions,
   }: { data: any; admin?: boolean; actions?: Snippet } = $props();
+  const allCategory = categories[0];
+  const filtered = $derived(data.category && data.category !== allCategory);
   let deleting = $state<string | null>(null);
   let pendingDelete = $state<string | null>(null);
   async function deleteDocument(id: string) {
@@ -36,7 +39,7 @@
       <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
     </div>
     <div class="heading-side">
-      <span class="count">{data.total} {$t('Works')}</span>
+      <span class="count">{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span>
       {@render actions?.()}
     </div>
   </div>
@@ -95,7 +98,26 @@
               onclick={() => deleteDocument(doc.id)}
             >{deleting === doc.id ? 'Deleting…' : $t('Delete')}</button>
           </div>{/if}
-      </article>{:else}<p class="empty">{$t('No documents found.')}</p>{/each}
+      </article>{:else}{#if data.query}<EmptyState
+          icon="search"
+          title={`${$t('No results for')} “${data.query}”`}
+          >{$t('Check the spelling, try fewer words, or search in Devanagari.')}{#snippet actions()}<a
+              class="button"
+              href={`?cat=${encodeURIComponent(data.category || allCategory)}`}>{$t('Clear search')}</a
+            >{#if filtered}<a class="button primary" href={`?q=${encodeURIComponent(data.query)}`}
+                >{$t('Search all categories')}</a
+              >{/if}{/snippet}</EmptyState
+        >{:else if filtered}<EmptyState icon="shelf" title={$t('Nothing on this shelf yet')}
+          >{$t('No works have been added to this category yet.')}{#snippet actions()}<a
+              class="button primary"
+              href="?">{$t('Show all works')}</a
+            >{/snippet}</EmptyState
+        >{:else}<EmptyState icon="shelf" title={$t('No documents found.')}
+          >{$t('Works added to the archive will appear here.')}{#snippet actions()}{#if admin}<a
+                class="button primary"
+                href="/upload">{$t('Upload document')}</a
+              >{/if}{/snippet}</EmptyState
+        >{/if}{/each}
   </div>
   <div class="pager">
     {#if data.offset > 0}<a

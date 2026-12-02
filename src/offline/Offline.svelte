@@ -7,6 +7,7 @@
     localNotes,
   } from '../lib/client/offline';
   import { locale, t } from '../lib/i18n';
+  import EmptyState from '../lib/components/EmptyState.svelte';
   import type { ArchiveDocument, Note } from '../lib/types';
   let docs = $state<ArchiveDocument[]>([]),
     doc = $state<ArchiveDocument | null>(null),
@@ -118,7 +119,11 @@
             </h2>
             <p>{d.title}</p>
           </div>
-        </article>{:else}<p>{$t('No downloads yet.')}</p>{/each}{/if}
+        </article>{:else}{#if query}<EmptyState icon="search" title={`${$t('No results for')} “${query}”`}
+          >{$t('Check the spelling, try fewer words, or search in Devanagari.')}</EmptyState
+        >{:else}<EmptyState icon="download" title={$t('No downloads yet.')}
+          >{$t('Save a work from its reading page to read without internet.')}</EmptyState
+        >{/if}{/each}{/if}
     <p role="status">{$t(message)}</p>
     <p><a href="/">{$t('Back to archive')}</a></p>
   </section>

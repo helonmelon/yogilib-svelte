@@ -13,6 +13,7 @@ import {
   restoreDocument,
 } from './archive';
 import { saveMedia, removeMedia, mediaResponse } from './storage';
+import { aiAvailable, askArchive, documentAid } from './ai';
 import type { User } from '../types';
 async function input(request: Request) {
   const reader = request.body?.getReader();
@@ -120,6 +121,16 @@ export async function handleAPI(event: RequestEvent) {
       cookies.delete('yogilib-session', { path: '/' });
       return json({ ok: true });
     }
+    if (path[0] === 'ai') {
+      if (!path[1] && method === 'GET')
+        return json({ available: aiAvailable() });
+      if (path[1] === 'ask' && method === 'POST') {
+        const u = requireUser();
+        const b = await input(request);
+        return json(await askArchive(db, b.question, b.lang, u));
+      }
+      throw new Failure(404, 'Not found');
+    }
     if (path[0] !== 'documents') throw new Failure(404, 'Not found');
     const id = path[1];
     if (id === 'all' && method === 'DELETE') {
@@ -214,6 +225,11 @@ export async function handleAPI(event: RequestEvent) {
         );
         return json({ ok: true });
       }
+    }
+    if (path[2] === 'ai' && method === 'POST') {
+      const u = requireUser();
+      const b = await input(request);
+      return json(await documentAid(db, id, b.mode, b.lang, u));
     }
     if (path[2] === 'progress') {
       const u = requireUser();

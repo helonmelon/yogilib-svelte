@@ -984,3 +984,43 @@ footer a {
   background: #f6df96;
   color: inherit;
 }
+.companion {
+  margin-top: 3rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.3rem;
+}
+.companion .tool-buttons button {
+  margin-right: 0.5rem;
+}
+.ai-answer {
+  margin-top: 1rem;
+  background: var(--cream);
+  padding: 1rem;
+  border-left: 3px solid var(--accent);
+}
+.ai-answer .ai-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0;
+}
+.ai-answer figure {
+  margin: 0.8rem 0;
+}
+.ai-answer blockquote {
+  margin: 0;
+  font-family: var(--serif);
+}
+.ai-answer figcaption {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ask-page {
+  max-width: 760px;
+  margin: 2rem auto;
+  padding: 0 16px;
+}
+.ask-page textarea {
+  width: 100%;
+  font: inherit;
+  margin-bottom: 0.6rem;
+}

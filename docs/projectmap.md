@@ -4,17 +4,18 @@ Updated 2026-11-13. A one-page guide to where things live, how a request flows, 
 
 ## 1. Pages (what a visitor sees)
 
-| URL                  | File                                       | Who can use it                                            |
-| -------------------- | ------------------------------------------ | --------------------------------------------------------- |
-| `/`                  | `src/routes/+page.svelte`, `+page.ts`      | Everyone: archive list, search, categories                |
-| `/document/:id`      | `src/routes/document/[id]/`                | Everyone reads; signed-in users get notes/progress        |
-| `/document/:id/edit` | `src/routes/document/[id]/edit/`           | Admins                                                    |
-| `/upload`            | `src/routes/upload/`                       | Uploaders and admins                                      |
-| `/dashboard`         | `src/routes/dashboard/`                    | Admins (includes "Delete all documents")                  |
-| `/login`             | `src/routes/login/`                        | Google placeholder (disabled) + link to contributor login |
-| `/contributor-login` | `src/routes/contributor-login/`            | Email/password sign-in; demo buttons in PGlite mode       |
-| `/static/docs/:name` | `src/routes/static/docs/[name]/+server.ts` | Legacy original-file URLs (read only)                     |
-| `/api/*`             | `src/routes/api/[...path]/+server.ts`      | JSON API used by the website and the mobile app           |
+| URL                  | File                                       | Who can use it                                                         |
+| -------------------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| `/`                  | `src/routes/+page.svelte`, `+page.ts`      | Everyone: archive list, search, categories                             |
+| `/document/:id`      | `src/routes/document/[id]/`                | Everyone reads; signed-in users get notes/progress                     |
+| `/document/:id/edit` | `src/routes/document/[id]/edit/`           | Admins                                                                 |
+| `/upload`            | `src/routes/upload/`                       | Uploaders and admins                                                   |
+| `/dashboard`         | `src/routes/dashboard/`                    | Admins (includes "Delete all documents")                               |
+| `/ask`               | `src/routes/ask/`                          | Signed-in users ask questions answered from the archive with citations |
+| `/login`             | `src/routes/login/`                        | Google placeholder (disabled) + link to contributor login              |
+| `/contributor-login` | `src/routes/contributor-login/`            | Email/password sign-in; demo buttons in PGlite mode                    |
+| `/static/docs/:name` | `src/routes/static/docs/[name]/+server.ts` | Legacy original-file URLs (read only)                                  |
+| `/api/*`             | `src/routes/api/[...path]/+server.ts`      | JSON API used by the website and the mobile app                        |
 
 Shared shell: `src/routes/+layout.svelte` (header, language switch, nav, sync button, footer) and `+error.svelte`.
 
@@ -26,6 +27,7 @@ src/
 ├─ app.css                 the whole saffron/brown/cream design
 ├─ lib/
 │  ├─ server/              runs only on the Node server
+│  │  ├─ ai.ts             AI summaries, explanations, cited archive answers
 │  │  ├─ api.ts            every API endpoint + role checks
 │  │  ├─ archive.ts        search, sanitising, edits, revisions, deletion
 │  │  ├─ auth.ts           bcrypt passwords, hashed sessions
@@ -52,7 +54,7 @@ Other top-level pieces:
 | `static/static/`              | Fonts, images, legacy CSS/JS                                                            |
 | `android/`, `ios/`            | Capacitor native projects (`capacitor.config.ts`)                                       |
 | `Dockerfile`, `.env.example`  | Server container and configuration template                                             |
-| `docs/`                       | `architecture.md`, `migration.md`, `verification.md`, `hosting.md`, this map            |
+| `docs/`                       | `architecture.md`, `migration.md`, `verification.md`, `hosting.md`, `ai.md`, this map   |
 
 ## 3. How a request flows
 
@@ -87,7 +89,7 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 | Check                                         | Result                      |
 | --------------------------------------------- | --------------------------- |
 | `npm run check`                               | Pass, 0 errors / 0 warnings |
-| `npm test`                                    | Pass, 19 tests              |
+| `npm test`                                    | Pass, 25 tests (2026-12-03) |
 | `npm run build`                               | Pass                        |
 | `MOBILE_VALIDATE_ONLY=1 npm run build:mobile` | Pass                        |
 | `npm run test:smoke`                          | Pass                        |

@@ -40,6 +40,29 @@ const added: Record<string, string> = {
   'Explore as reader': 'पाठकका रूपमा हेर्नुहोस्',
   'Explore as uploader': 'अपलोडकर्ताका रूपमा हेर्नुहोस्',
   'Explore as admin': 'प्रशासकका रूपमा हेर्नुहोस्',
+  'Ask the archive': 'अभिलेखालयलाई सोध्नुहोस्',
+  'Reading companion': 'पठन सहयोगी',
+  Summarise: 'सारांश',
+  'Explain context': 'सन्दर्भ बुझाउनुहोस्',
+  'Working…': 'काम हुँदैछ…',
+  Ask: 'सोध्नुहोस्',
+  Sources: 'स्रोतहरू',
+  'Your question': 'तपाईंको प्रश्न',
+  'Machine-generated reading aid. It is not part of the archive; check it against the original.':
+    'यो मेसिनले तयार गरेको पठन सहायता हो, अभिलेखको अंश होइन; मूल सामग्रीसँग भिडाएर हेर्नुहोस्।',
+  'to use AI summaries and explanations.':
+    'गरेर एआई सारांश र व्याख्या प्रयोग गर्नुहोस्।',
+  'to ask the archive.': 'गरेर अभिलेखालयलाई सोध्नुहोस्।',
+  'Ask a question in English or Nepali. Answers are drawn only from archive documents and cite the passages they use.':
+    'अंग्रेजी वा नेपालीमा प्रश्न सोध्नुहोस्। उत्तर अभिलेखालयका कागजातबाट मात्र लिइन्छ र प्रयोग गरिएका अंश उद्धृत गरिन्छ।',
+  'AI reading aids are not configured on this server.':
+    'यस सर्भरमा एआई पठन सहायता सक्रिय गरिएको छैन।',
+  'e.g. What did Yogi Narharinath write about Gorkha?':
+    'जस्तै: योगी नरहरिनाथले गोरखाबारे के लेख्नुभयो?',
+  'No archive documents matched this question. Try other words or a Nepali spelling.':
+    'यो प्रश्नसँग मिल्ने कागजात भेटिएन। अरू शब्द वा नेपाली हिज्जे प्रयोग गर्नुहोस्।',
+  'AI limit reached. Try again later.':
+    'एआई प्रयोगको सीमा पुग्यो। केही समयपछि प्रयास गर्नुहोस्।',
   Close: 'बन्द गर्नुहोस्',
   Cancel: 'रद्द गर्नुहोस्',
   Save: 'सुरक्षित गर्नुहोस्',

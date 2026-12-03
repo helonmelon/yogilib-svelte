@@ -37,6 +37,27 @@
       notice = (e as Error).message;
     }
   }
+  type Theme = 'auto' | 'light' | 'dark';
+  let theme = $state<Theme>('auto');
+  const themeLabel = $derived(
+    theme === 'auto' ? 'Theme: automatic' : theme === 'dark' ? 'Theme: dark' : 'Theme: light',
+  );
+  function applyTheme(next: Theme) {
+    theme = next;
+    const root = document.documentElement;
+    if (next === 'auto') root.removeAttribute('data-theme');
+    else root.dataset.theme = next;
+    try {
+      if (next === 'auto') localStorage.removeItem('yogilib-theme');
+      else localStorage.setItem('yogilib-theme', next);
+    } catch {}
+    const dark =
+      next === 'dark' || (next === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#15110d' : '#713720');
+  }
+  function cycleTheme() {
+    applyTheme(theme === 'auto' ? 'light' : theme === 'light' ? 'dark' : 'auto');
+  }
   function language(value: string) {
     if ($dirty && !confirm('Unsaved changes will be lost. Change language?'))
       return;
@@ -81,6 +102,11 @@
     });
   });
   onMount(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem('yogilib-theme');
+    } catch {}
+    applyTheme(saved === 'light' || saved === 'dark' ? saved : 'auto');
     locale.set(
       localStorage.getItem('yogilib-language') === 'ne' ||
         document.cookie.includes('yogilib-language=ne')
@@ -166,6 +192,20 @@
       onchange={(e) => language(e.currentTarget.value)}
       ><option value="en">English</option><option value="ne">नेपाली</option
       ></select
+    ><button
+      class="quiet theme-toggle"
+      onclick={cycleTheme}
+      aria-label={$t(themeLabel)}
+      title={$t(themeLabel)}
+      ><svg viewBox="0 0 24 24" aria-hidden="true"
+        >{#if theme === 'dark'}<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />{:else if theme === 'light'}<circle
+            cx="12"
+            cy="12"
+            r="4"
+          /><path
+            d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+          />{:else}<circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" />{/if}</svg
+      ></button
     >{#if user}<button class="quiet" onclick={logout}>{$t('Logout')}</button
       >{:else}<a class="button" href="/login">{$t('Login')}</a>{/if}
   </div>

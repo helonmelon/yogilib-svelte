@@ -306,10 +306,63 @@ select:hover,
 textarea:hover {
   border-color: var(--line-hover);
 }
+/* Token-drawn sliders: the native track turns stark white in dark mode. */
 input[type='range'] {
+  --fill: 50%;
+  appearance: none;
+  height: 1.5rem;
   padding: 0;
   border: 0;
+  background: transparent;
+  box-shadow: none;
   accent-color: var(--accent);
+  cursor: pointer;
+}
+input[type='range']:focus {
+  box-shadow: none;
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 0.3rem;
+  border-radius: 99px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill) 100% no-repeat,
+    var(--line);
+}
+input[type='range']::-moz-range-track {
+  height: 0.3rem;
+  border-radius: 99px;
+  background: var(--line);
+}
+input[type='range']::-moz-range-progress {
+  height: 0.3rem;
+  border-radius: 99px;
+  background: var(--accent);
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: -0.425rem;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--line-strong);
+  transition: transform var(--fast) var(--ease);
+}
+input[type='range']::-moz-range-thumb {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--shadow-sm), 0 0 0 1px var(--line-strong);
+}
+input[type='range']:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+input[type='range']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 input[type='file'] {
   padding: 0.5rem;
@@ -1446,8 +1499,10 @@ html[lang='ne'] .eyebrow {
   color: var(--muted);
   font-size: 0.75rem;
 }
-.segmented button:hover {
-  background: var(--segment-hover);
+@media (hover: hover) {
+  .segmented button:hover {
+    background: var(--segment-hover);
+  }
 }
 .segmented button[aria-pressed='true'] {
   background: var(--surface);
@@ -1458,6 +1513,12 @@ html[lang='ne'] .eyebrow {
 .reader-tools > button {
   width: 100%;
   margin-top: 0.4rem;
+}
+/* Phone bottom sheet pieces: hidden on wider screens. */
+.sheet-head,
+.reader-fab,
+.tools-backdrop {
+  display: none;
 }
 .reading-columns.split {
   display: grid;
@@ -2155,9 +2216,173 @@ main[aria-busy='true'] {
     overflow: auto;
     margin-bottom: 0.8rem;
   }
-  .reader-tools {
-    max-height: none;
-    order: 2;
+  /* Reading tools become a bottom sheet opened from a floating "Aa". */
+  .reader-grid > .reader-tools {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
+    display: block;
+    max-height: min(78vh, 34rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0.35rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: var(--surface);
+    box-shadow: 0 -0.75rem 2.5rem rgb(48 27 17 / 18%);
+    font-size: 0.9rem;
+    transform: translateY(105%);
+    visibility: hidden;
+    transition:
+      transform 0.32s var(--ease),
+      visibility 0s linear 0.32s;
+  }
+  .reader-grid > .reader-tools.open {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.32s var(--ease);
+  }
+  .reader-tools h2 {
+    display: none;
+  }
+  .reader-tools form > output:empty {
+    display: none;
+  }
+  .reader-tools form {
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .reader-tools label,
+  .tool-label {
+    font-size: 0.88rem;
+  }
+  .reader-tools label {
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .sheet-head {
+    position: sticky;
+    top: -0.35rem;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: -0.35rem -1.25rem 0.4rem;
+    padding: 1rem 0.75rem 0.5rem 1.25rem;
+    background: var(--surface);
+  }
+  .sheet-head strong {
+    font: 600 1.1rem/1.3 var(--serif);
+    color: var(--heading);
+  }
+  .sheet-grip {
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    width: 2.5rem;
+    height: 0.25rem;
+    margin-left: -1.25rem;
+    border-radius: 99px;
+    background: var(--line-strong);
+  }
+  .sheet-close {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .sheet-close svg,
+  .find-pill svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tools-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgb(30 18 10 / 38%);
+    backdrop-filter: blur(2px);
+    animation: fade-in 0.25s var(--ease);
+  }
+  .reader-fab {
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition:
+      opacity var(--fast) var(--ease),
+      transform var(--fast) var(--ease);
+  }
+  .reader-fab.hidden {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.9);
+    pointer-events: none;
+  }
+  .tools-fab {
+    width: 3.25rem;
+    height: 3.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-chosen);
+    box-shadow: var(--shadow-lg);
+    font: 600 1.2rem/1 var(--serif);
+    letter-spacing: 0.02em;
+  }
+  .tools-fab:hover {
+    background: var(--accent-strong);
+    color: var(--on-chosen);
+  }
+  .tools-fab:active {
+    transform: scale(0.94);
+  }
+  .find-pill {
+    display: flex;
+    align-items: center;
+    padding: 0.2rem;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+    animation: fade-in 0.2s var(--ease);
+  }
+  .find-pill button {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: none;
+    color: var(--accent-text);
+  }
+  .find-pill button:last-child {
+    color: var(--muted);
+  }
+  .find-pill output {
+    min-width: 3.2rem;
+    text-align: center;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+  /* Leave room so the last lines and the footer clear the floating button. */
+  .reader-grid {
+    padding-bottom: 4.5rem;
   }
   .reader-grid > .back-link {
     order: -1;
@@ -2369,6 +2594,11 @@ main[aria-busy='true'] {
 ::view-transition-new(root) {
   animation-duration: 160ms;
   animation-timing-function: var(--ease);
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {

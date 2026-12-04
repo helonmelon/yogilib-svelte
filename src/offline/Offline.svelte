@@ -75,6 +75,7 @@
           type="range"
           min="16"
           max="36"
+          style={`--fill:${((size - 16) / 20) * 100}%`}
           bind:value={size}
         /></label
       >{#if original}<a

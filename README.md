@@ -71,19 +71,20 @@ Actual native compilation, physical-device testing, signing, app icons, store me
 
 ## What is included
 
-- Public archive homepage with search and category filtering, and public document reading.
+- Public archive homepage with search and category filtering, and public document reading. First-time visitors see a dismissible welcome card (English/Nepali).
+- Append-only archive ledger: every upload, edit, restore and deletion is recorded with a full snapshot in a SHA-256 hash chain, inside the same transaction as the change. Admins see the ledger and an integrity check on the dashboard (`GET /api/ledger`, `GET /api/ledger/verify`).
 - Google sign-in placeholder (disabled) and email/password contributor login.
 - Viewer, uploader and admin roles, all enforced on the server.
 - Uploads of original PDFs and images (PDF/PNG/JPEG/WebP, up to 30 MB), with original-file viewing.
 - Rich-text/source editing with an embedded Preeti/ITRANS converter (options dropdown) and a word count.
 - Private notes and highlights, passage links, reading tools, reading-position save/resume, revision history and restore.
-- Deletion with in-app confirmation: uploaders delete their own documents, admins delete any document, and the admin dashboard can delete all documents.
+- Deletion with in-app confirmation: uploaders delete their own documents, admins delete any document, and the admin dashboard can delete all documents. Deleted text and metadata remain in the ledger; original files are removed.
 - English/Nepali interface; original Nepali/Sanskrit/English archive text is retained.
 - Queued private notes and reading-position sync with explicit conflict handling.
 
 ## Removed or not implemented
 
 - The downloads page, informational pages (about, works, mission, similar, store) and the excerpts section have been removed from navigation and routing. Their source content is still in `src/lib/content/`, and the offline download code (`src/lib/client/offline.ts`, `src/offline/`) remains, but the reader no longer offers a download button.
-- Google sign-in, payments, self-registration and password reset are not implemented.
+- Google sign-in, payments, AI features, self-registration and password reset are not implemented. See the [vision and roadmap](docs/vision.md) for the plan.
 
 See the [project map](docs/projectmap.md) for where everything lives and what to do next. Read [architecture](docs/architecture.md), [feature validation](docs/verification.md), and [release guidance](docs/migration.md).

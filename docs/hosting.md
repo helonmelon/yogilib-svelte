@@ -24,7 +24,7 @@ someone else taking it.
 | Piece                  | Choice                                   | Cost                | Why                                                                          |
 | ---------------------- | ---------------------------------------- | ------------------- | ---------------------------------------------------------------------------- |
 | App server             | Google Cloud Run (existing `Dockerfile`) | $0 within free tier | Scales to zero; 2M requests and 180k vCPU-seconds a month free               |
-| Database               | Neon free tier (already in use)          | $0                  | `DATABASE_URL`; run reviewed `migrations/001-platform.sql` on a branch first |
+| Database               | Neon free tier (already in use)          | $0                  | `DATABASE_URL`; run reviewed `migrations/001-platform.sql` and `002-ledger.sql` on a branch first |
 | Original PDFs / images | Cloudflare R2                            | $0 up to 10 GB      | S3-compatible, so the existing `S3_*` settings work; no egress fees          |
 | DNS + TLS              | Cloudflare (free)                        | $0                  | Point the domain at Cloud Run's domain mapping                               |
 | Domain                 | `yogilib.org`                            | ~$8–11 / year       |                                                                              |

@@ -90,6 +90,28 @@ const added: Record<string, string> = {
   'Revision history': 'संशोधन इतिहास',
   'Restore this version': 'यो संस्करण पुनःस्थापना गर्नुहोस्',
   'No previous versions yet.': 'अघिल्लो संस्करण छैन।',
+  'A time capsule you can open freely': 'स्वतन्त्र रूपमा खोल्न सकिने समय-सम्पुट',
+  Read: 'पढ्नुहोस्',
+  Keep: 'सुरक्षित राख्नुहोस्',
+  'Every work is public. No account is needed to read.':
+    'सबै कृति सार्वजनिक छन्। पढ्न खाता आवश्यक छैन।',
+  'Search in English or Devanagari — titles and full passages.':
+    'अंग्रेजी वा देवनागरीमा खोज्नुहोस् — शीर्षक र पूरा अंशहरू।',
+  'Sign in to keep private notes and resume where you left off.':
+    'निजी टिप्पणी राख्न र छाडेको ठाउँबाट पढ्न लगइन गर्नुहोस्।',
+  'Start reading': 'पढ्न सुरु गर्नुहोस्',
+  'Archive ledger': 'अभिलेख खाता',
+  Intact: 'अखण्ड',
+  Broken: 'खण्डित',
+  Head: 'शीर्ष',
+  'Every addition, edit, restore and deletion is kept in an append-only, hash-linked record.':
+    'हरेक थप, सम्पादन, पुनःस्थापना र हटाइ ह्यासले जोडिएको, थप-मात्र अभिलेखमा राखिन्छ।',
+  'Ledger check failed at event': 'खाता जाँच असफल, घटना',
+  Added: 'थपियो',
+  Edited: 'सम्पादित',
+  Restored: 'पुनःस्थापित',
+  Deleted: 'हटाइयो',
+  'No changes recorded yet.': 'अहिलेसम्म कुनै परिवर्तन अभिलेखित छैन।',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

@@ -1,6 +1,6 @@
 # Yogilib project map
 
-Updated 2026-11-13. A one-page guide to where things live, how a request flows, and what to do next.
+Updated 2026-12-04. Long-term direction (Urbit-inspired ledger, AI, payments, bare Linux): [vision.md](vision.md). A one-page guide to where things live, how a request flows, and what to do next.
 
 ## 1. Pages (what a visitor sees)
 
@@ -29,12 +29,14 @@ src/
 │  │  ├─ api.ts            every API endpoint + role checks
 │  │  ├─ archive.ts        search, sanitising, edits, revisions, deletion
 │  │  ├─ auth.ts           bcrypt passwords, hashed sessions
+│  │  ├─ ledger.ts         append-only hash-chained event ledger + verify
 │  │  ├─ db.ts             PostgreSQL / PGlite connection, dev seeding
 │  │  └─ storage.ts        upload validation, local disk or S3
 │  ├─ client/
 │  │  ├─ api.ts            fetch wrapper (uses VITE_API_URL on mobile)
 │  │  └─ offline.ts        notes/progress outbox, offline storage
-│  ├─ components/          ArchiveList, DocumentReader, DocumentEditor, ConfirmDialog
+│  ├─ components/          ArchiveList, DocumentReader, DocumentEditor, ConfirmDialog,
+│  │                       Welcome (first-visit card), LedgerPanel (dashboard)
 │  ├─ converters/          Preeti → Unicode, ITRANS → Unicode
 │  ├─ i18n.ts + ui-translations.json   English/Nepali interface text
 │  ├─ content/             treaty.json (dev sample) + retired page content
@@ -47,6 +49,7 @@ Other top-level pieces:
 | Path                          | Purpose                                                                                 |
 | ----------------------------- | --------------------------------------------------------------------------------------- |
 | `migrations/001-platform.sql` | Additive schema for external PostgreSQL; run only via `npm run db:migrate` after review |
+| `migrations/002-ledger.sql`   | Additive `archive_events` ledger; archive writes return 503 until it is applied        |
 | `scripts/`                    | `migrate.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`                     |
 | `tests/`                      | Vitest: `platform.test.ts` (server workflows), `offline.test.ts` (queue)                |
 | `static/static/`              | Fonts, images, legacy CSS/JS                                                            |
@@ -82,12 +85,12 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 | Production server | `npm run build && npm start` | External PostgreSQL                              |
 | Mobile client     | `npm run mobile:sync`        | Talks to server via `VITE_API_URL`               |
 
-## 5. Current status (checked 2026-11-13, Node 22)
+## 5. Current status (checked 2026-12-04, Node 22)
 
 | Check                                         | Result                      |
 | --------------------------------------------- | --------------------------- |
 | `npm run check`                               | Pass, 0 errors / 0 warnings |
-| `npm test`                                    | Pass, 19 tests              |
+| `npm test`                                    | Pass, 21 tests              |
 | `npm run build`                               | Pass                        |
 | `MOBILE_VALIDATE_ONLY=1 npm run build:mobile` | Pass                        |
 | `npm run test:smoke`                          | Pass                        |

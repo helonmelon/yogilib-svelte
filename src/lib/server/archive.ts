@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { DB } from './db';
 import type { ArchiveDocument, User } from '../types';
 import { categories, canDelete } from '../types';
+import { record, snapshot } from './ledger';
 export class Failure extends Error {
   constructor(
     public status: number,
@@ -166,7 +167,12 @@ export async function saveDocument(
         `UPDATE documents SET ${fields.map((k, i) => `${k}=$${i + 1}`).join(',')} WHERE id=$${fields.length + 1}`,
         [...fields.map((k) => d[k]), id],
       );
-      return documentRow(await getDocument(tx, id));
+      const updated = await getDocument(tx, id);
+      await record(tx, 'document.edited', id, user.id, {
+        document: snapshot(updated),
+        previous_version: version(current),
+      });
+      return documentRow(updated);
     }
     const keys = [...fields, 'uploaded_by', 'created_at', 'file_path'];
     const values = [
@@ -179,14 +185,21 @@ export async function saveDocument(
       `INSERT INTO documents(${keys.join(',')}) VALUES(${keys.map((_, i) => '$' + (i + 1)).join(',')}) RETURNING *`,
       values,
     );
+    await record(tx, 'document.created', String(r.rows[0].id), user.id, {
+      document: snapshot(r.rows[0]),
+    });
     return documentRow(r.rows[0]);
   });
 }
 export async function deleteDocument(db: DB, id: string, user: User) {
   return db.transaction(async (tx) => {
-    const d = documentRow(await getDocument(tx, id, true));
+    const row = await getDocument(tx, id, true);
+    const d = documentRow(row);
     if (!canDelete(user, d))
       throw new Failure(403, 'You can only delete documents you uploaded.');
+    await record(tx, 'document.deleted', id, user.id, {
+      document: snapshot(row),
+    });
     for (const table of [
       'document_notes',
       'document_revisions',
@@ -200,9 +213,14 @@ export async function deleteDocument(db: DB, id: string, user: User) {
 export async function deleteAllDocuments(db: DB, user: User) {
   if (user.role !== 'admin') throw new Failure(403, 'Forbidden');
   return db.transaction(async (tx) => {
-    const documents = await tx.query<{ file_path: string }>(
-      'SELECT file_path FROM documents',
+    const documents = await tx.query<{ id: string; file_path: string }>(
+      'SELECT * FROM documents ORDER BY id',
     );
+    for (const row of documents.rows)
+      await record(tx, 'document.deleted', String(row.id), user.id, {
+        document: snapshot(row),
+        bulk: true,
+      });
     for (const table of [
       'document_notes',
       'document_revisions',
@@ -221,6 +239,7 @@ export async function restoreDocument(
   id: string,
   revision: string,
   expected: string,
+  user?: User,
 ) {
   return db.transaction(async (tx) => {
     const current = await getDocument(tx, id, true);
@@ -240,6 +259,12 @@ export async function restoreDocument(
       `UPDATE documents SET ${fields.map((k, i) => `${k}=$${i + 1}`).join(',')} WHERE id=$${fields.length + 1}`,
       [...fields.map((k) => d[k] ?? ''), id],
     );
-    return documentRow(await getDocument(tx, id));
+    const restored = await getDocument(tx, id);
+    await record(tx, 'document.restored', id, user?.id ?? null, {
+      document: snapshot(restored),
+      revision,
+      previous_version: expected,
+    });
+    return documentRow(restored);
   });
 }

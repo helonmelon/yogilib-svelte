@@ -13,6 +13,7 @@ import {
   restoreDocument,
 } from './archive';
 import { saveMedia, removeMedia, mediaResponse } from './storage';
+import { recentEvents, verifyLedger } from './ledger';
 import type { User } from '../types';
 async function input(request: Request) {
   const reader = request.body?.getReader();
@@ -119,6 +120,16 @@ export async function handleAPI(event: RequestEvent) {
       await revokeSession(db, cookies.get('yogilib-session'));
       cookies.delete('yogilib-session', { path: '/' });
       return json({ ok: true });
+    }
+    if (path[0] === 'ledger' && method === 'GET') {
+      requireUser('admin');
+      if (path[1] === 'verify') return json(await verifyLedger(db));
+      if (path[1]) throw new Failure(404, 'Not found');
+      const limit = Number(url.searchParams.get('limit') || 50);
+      const doc = url.searchParams.get('document') || '';
+      if (!Number.isSafeInteger(limit) || (doc && !/^\d+$/.test(doc)))
+        throw new Failure(400, 'Invalid ledger query');
+      return json(await recentEvents(db, limit, doc || undefined));
     }
     if (path[0] !== 'documents') throw new Failure(404, 'Not found');
     const id = path[1];
@@ -263,7 +274,9 @@ export async function handleAPI(event: RequestEvent) {
       }
       if (method === 'POST' && /^\d+$/.test(path[3] || '')) {
         const b = await input(request);
-        return json(await restoreDocument(db, id, path[3], String(b.version)));
+        return json(
+          await restoreDocument(db, id, path[3], String(b.version), user!),
+        );
       }
     }
     throw new Failure(405, 'Method not allowed');

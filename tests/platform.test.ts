@@ -350,3 +350,52 @@ describe('Non-destructive migration', () => {
     await raw.close();
   });
 });
+describe('Append-only archive ledger', () => {
+  it('records every change in a verifiable hash chain and keeps deleted snapshots', async () => {
+    const db = await database();
+    const { verifyLedger, deletedSnapshot, canonical } = await import(
+      '../src/lib/server/ledger'
+    );
+    expect(canonical({ b: 1, a: ['ॐ', null] })).toBe('{"a":["ॐ",null],"b":1}');
+    expect((await call('ledger', 'GET', undefined, 'viewer')).status).toBe(403);
+    expect((await call('ledger')).status).toBe(401);
+    const events = await call('ledger?limit=200', 'GET', undefined, 'admin');
+    expect(events.status).toBe(200);
+    const kinds = new Set(events.data.map((e: any) => e.kind));
+    for (const k of ['document.created', 'document.edited', 'document.restored', 'document.deleted'])
+      expect(kinds.has(k)).toBe(true);
+    const check = await call('ledger/verify', 'GET', undefined, 'admin');
+    expect(check.data.ok).toBe(true);
+    expect(check.data.count).toBe(events.data.length);
+    // The treaty was removed by "delete all", yet its original text survives.
+    const treaty = await deletedSnapshot(db, '1');
+    expect(treaty?.body_html).toContain('सुगौली सन्धि');
+    // Any tampering with history is detected.
+    await db.query(
+      "UPDATE archive_events SET payload=jsonb_set(payload,'{document,title}','\"forged\"') WHERE seq=1",
+    );
+    const broken = await verifyLedger(db);
+    expect(broken.ok).toBe(false);
+    expect(broken.brokenAt).toBe('1');
+  });
+});
+describe('Ledger migration guard', () => {
+  it('refuses archive writes on a database without the ledger table', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const { saveDocument, Failure } = await import('../src/lib/server/archive');
+    const raw = new PGlite();
+    const db = wrapPglite(raw);
+    const sql = await readFile('migrations/001-platform.sql', 'utf8');
+    for (const s of sql.split(';')) if (s.trim()) await db.query(s);
+    const admin = { id: '1', email: 'a@x.invalid', role: 'admin' as const };
+    const err = await saveDocument(
+      db,
+      { title: 'x', category: 'कागजात', body_html: '<p>x</p>' },
+      admin,
+    ).catch((e) => e);
+    expect(err).toBeInstanceOf(Failure);
+    expect(err.status).toBe(503);
+    expect((await db.query('SELECT count(*)::int AS n FROM documents')).rows[0].n).toBe(0);
+    await raw.close();
+  });
+});

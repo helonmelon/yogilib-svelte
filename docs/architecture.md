@@ -15,6 +15,7 @@ Preserve the compact saffron, temple-brown and cream visual language. Translate 
 | `src/lib/server/api.ts`                    | Request validation and permission boundaries                |
 | `src/lib/server/db.ts`                     | PostgreSQL/PGlite adapters and explicit migrations          |
 | `src/lib/server/archive.ts`                | Search, sanitized rendering, revisions and document changes |
+| `src/lib/server/ledger.ts`                 | Append-only, hash-chained log of archive changes            |
 | `src/lib/server/auth.ts`                   | Existing bcrypt passwords and revocable, hashed sessions    |
 | `src/lib/server/storage.ts`                | Validated originals, local/S3 storage and byte ranges       |
 | `src/lib/client/offline.ts`                | Local private-note cache and sync outbox                    |
@@ -24,13 +25,14 @@ Preserve the compact saffron, temple-brown and cream visual language. Translate 
 | `src/lib/converters/`                      | Preeti and ITRANS converters                                |
 | `src/offline/`                             | Small standalone browser cold-start offline reader          |
 | `migrations/001-platform.sql`              | Additive shared database schema                             |
+| `migrations/002-ledger.sql`                | Additive archive event log (`archive_events`)               |
 | `android/`, `ios/`                         | Native Capacitor project scaffolds                          |
 
 ## Runtime and data flow
 
 The website runs on a Node server using SvelteKit’s Node adapter. Its server-side code accesses PostgreSQL and original storage. The mobile build uses SvelteKit’s static adapter with client-side routing; `VITE_API_URL` points it to the same JSON API. Database and S3 credentials stay on the server.
 
-PostgreSQL stores documents, users, private notes, revision snapshots, session hashes and reading positions. Document column names and IDs are preserved. An additive migration adds nullable note idempotency keys, session storage, reading progress and a search index. External-database startup never runs this migration implicitly.
+PostgreSQL stores documents, users, private notes, revision snapshots, session hashes and reading positions. It also stores the archive ledger: every create, edit, restore and deletion of a public document is appended to `archive_events` with the document's full state, in the same transaction as the change, and linked by SHA-256 to the event before it. Deleted documents' text therefore survives in the ledger. Admins can verify the chain against the current documents and export it as NDJSON (see `docs/vision.md`). Document column names and IDs are preserved. An additive migration adds nullable note idempotency keys, session storage, reading progress and a search index. External-database startup never runs this migration implicitly.
 
 The default development environment uses the WASM PostgreSQL engine PGlite, not a mocked JSON database. It is single-process development storage, not a substitute for a production PostgreSQL service. It seeds only the development archive.
 

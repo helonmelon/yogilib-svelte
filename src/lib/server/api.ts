@@ -13,6 +13,12 @@ import {
   restoreDocument,
 } from './archive';
 import { saveMedia, removeMedia, mediaResponse } from './storage';
+import {
+  verifyLedger,
+  recentEvents,
+  sealExisting,
+  exportLedger,
+} from './ledger';
 import type { User } from '../types';
 async function input(request: Request) {
   const reader = request.body?.getReader();
@@ -120,11 +126,31 @@ export async function handleAPI(event: RequestEvent) {
       cookies.delete('yogilib-session', { path: '/' });
       return json({ ok: true });
     }
+    if (path[0] === 'ledger') {
+      // The archive ledger is admin-only: events carry actor ids.
+      const admin = requireUser('admin');
+      if (!path[1] && method === 'GET') return json(await recentEvents(db, 50));
+      if (path[1] === 'verify' && method === 'GET')
+        return json(await verifyLedger(db));
+      if (path[1] === 'seal' && method === 'POST')
+        return json({ sealed: await sealExisting(db, admin.id) });
+      if (path[1] === 'export' && method === 'GET')
+        return new Response(exportLedger(db), {
+          headers: {
+            'content-type': 'application/x-ndjson; charset=utf-8',
+            'content-disposition': `attachment; filename="yogilib-ledger-${new Date().toISOString().slice(0, 10)}.ndjson"`,
+            'cache-control': 'no-store',
+          },
+        });
+      throw new Failure(405, 'Method not allowed');
+    }
     if (path[0] !== 'documents') throw new Failure(404, 'Not found');
     const id = path[1];
     if (id === 'all' && method === 'DELETE') {
       const deleted = await deleteAllDocuments(db, requireUser('admin'));
-      await Promise.all(deleted.files.map((file) => removeMedia(file).catch(() => {})));
+      await Promise.all(
+        deleted.files.map((file) => removeMedia(file).catch(() => {})),
+      );
       return json({ ok: true, deleted: deleted.count });
     }
     if (!id && method === 'GET') {
@@ -263,7 +289,15 @@ export async function handleAPI(event: RequestEvent) {
       }
       if (method === 'POST' && /^\d+$/.test(path[3] || '')) {
         const b = await input(request);
-        return json(await restoreDocument(db, id, path[3], String(b.version)));
+        return json(
+          await restoreDocument(
+            db,
+            id,
+            path[3],
+            String(b.version),
+            requireUser('admin'),
+          ),
+        );
       }
     }
     throw new Failure(405, 'Method not allowed');

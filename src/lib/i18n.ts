@@ -90,6 +90,23 @@ const added: Record<string, string> = {
   'Revision history': 'संशोधन इतिहास',
   'Restore this version': 'यो संस्करण पुनःस्थापना गर्नुहोस्',
   'No previous versions yet.': 'अघिल्लो संस्करण छैन।',
+  'Archive ledger': 'अभिलेख बही',
+  'Every change to the archive is kept in a tamper-evident log.':
+    'अभिलेखालयका हरेक परिवर्तन छेडछाड पत्ता लाग्ने बहीमा सुरक्षित रहन्छन्।',
+  Verify: 'जाँच गर्नुहोस्',
+  'Checking…': 'जाँच हुँदैछ…',
+  Export: 'निर्यात गर्नुहोस्',
+  'Ledger intact': 'बही अक्षुण्ण छ',
+  'Ledger problems found': 'बहीमा समस्या भेटियो',
+  events: 'घटनाहरू',
+  'not yet recorded': 'अझै दर्ता नभएका',
+  'Record existing documents': 'पुराना कागजातहरू दर्ता गर्नुहोस्',
+  'No changes recorded yet.': 'अहिलेसम्म कुनै परिवर्तन दर्ता छैन।',
+  Created: 'सिर्जना',
+  Edited: 'सम्पादित',
+  Restored: 'पुनर्स्थापित',
+  Deleted: 'हटाइएको',
+  Recorded: 'दर्ता गरिएको',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

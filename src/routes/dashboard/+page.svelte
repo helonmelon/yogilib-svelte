@@ -3,6 +3,7 @@
   import { goto } from '$app/navigation';
   import { api } from '$lib/client/api';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+  import LedgerPanel from '$lib/components/LedgerPanel.svelte';
   let { data } = $props();
   let busy = $state(false);
   let error = $state('');
@@ -33,12 +34,13 @@
     {busy ? 'Deleting…' : 'Delete all documents'}
   </button>
 </div>
+<div class="archive ledger-wrap"><LedgerPanel recent={data.ledger} /></div>
 <ArchiveList {data} admin />
 <ConfirmDialog
   open={confirmAll}
   title="Delete all documents?"
-  message="Every document, note, revision, and reading position will be permanently deleted."
-  busy={busy}
+  message="Every document, note, revision, and reading position will be deleted. Document text and details stay recorded in the archive ledger."
+  {busy}
   onconfirm={confirmDeleteAll}
   oncancel={() => (confirmAll = false)}
 />

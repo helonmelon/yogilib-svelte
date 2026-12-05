@@ -984,3 +984,58 @@ footer a {
   background: #f6df96;
   color: inherit;
 }
+.ledger-wrap {
+  margin-top: 1.5rem;
+  margin-bottom: 0;
+}
+.ledger {
+  padding: 1.2rem 1.4rem;
+}
+.ledger h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.ledger-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.ledger-events {
+  list-style: none;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+  font-size: 0.85rem;
+}
+.ledger-events li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--line);
+}
+.ledger-events time,
+.ledger-events code,
+.ledger code {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.ledger-events a,
+.ledger-events span:not(.tag) {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ledger-problems {
+  font-size: 0.85rem;
+  color: #9c241a;
+}
+@media (max-width: 640px) {
+  .ledger .section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+}

@@ -13,6 +13,9 @@
   }: { data: any; admin?: boolean; actions?: Snippet } = $props();
   const allCategory = categories[0];
   const filtered = $derived(data.category && data.category !== allCategory);
+  // The public landing view gets an introduction; search results and the
+  // dashboard stay compact so results sit at the top.
+  const hero = $derived(!admin && !data.query && !data.offset);
   let deleting = $state<string | null>(null);
   let pendingDelete = $state<string | null>(null);
   async function deleteDocument(id: string) {
@@ -32,17 +35,7 @@
   }
 </script>
 
-<section class="archive">
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">YOGILIB / COLLECTION</span>
-      <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
-    </div>
-    <div class="heading-side">
-      <span class="count">{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span>
-      {@render actions?.()}
-    </div>
-  </div>
+{#snippet search()}
   <form class="search" method="GET" role="search">
     <label class="sr-only" for="query">{$t('Search')}</label><svg
       class="search-icon"
@@ -67,6 +60,40 @@
       ><span class="search-submit-label">{$t('Search')}</span></button
     >
   </form>
+{/snippet}
+<section class="archive" class:has-hero={hero}>
+  {#if hero}<header class="home-hero">
+      <div class="hero-text">
+        <p class="hero-kicker" lang="ne">
+          योगी नरहरिनाथको स्मृतिमा<span>१९७१–२०५९</span>
+        </p>
+        <h1>{$t('Yogi Narharinath’s works and Nepal’s historical record, open to read.')}</h1>
+        <p class="hero-lede">
+          {$t('Search every title and passage in English or Devanagari.')}
+          {#if !data.session?.user}{$t('Sign in to keep private notes and pick up where you left off.')}{/if}
+        </p>
+        {@render search()}
+      </div>
+      <figure class="hero-portrait">
+        <img src="/static/imgs/yogiji.jpeg" alt="Yogi Narharinath" width="471" height="483" />
+      </figure>
+    </header>
+    <div class="section-heading list-heading">
+      <h2>{$t('Archive')}</h2>
+      <div class="heading-side">
+        <span class="count">{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span>
+      </div>
+    </div>{:else}<div class="section-heading">
+      <div>
+        <span class="eyebrow">YOGILIB / COLLECTION</span>
+        <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
+      </div>
+      <div class="heading-side">
+        <span class="count">{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span>
+        {@render actions?.()}
+      </div>
+    </div>
+    {@render search()}{/if}
   <nav class="categories" aria-label="Categories">
     {#each categories as cat}<a
         class:chosen={cat === data.category}

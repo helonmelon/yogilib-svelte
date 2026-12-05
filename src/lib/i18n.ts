@@ -119,6 +119,12 @@ const added: Record<string, string> = {
   'Go back': 'पछाडि जानुहोस्',
   'Search the archive': 'अभिलेखालयमा खोज्नुहोस्',
   'Back to top': 'माथि जानुहोस्',
+  'Yogi Narharinath’s works and Nepal’s historical record, open to read.':
+    'योगी नरहरिनाथका कृति र नेपालको ऐतिहासिक अभिलेख, सबैलाई पढ्न खुला।',
+  'Search every title and passage in English or Devanagari.':
+    'हरेक शीर्षक र अंश अंग्रेजी वा देवनागरीमा खोज्नुहोस्।',
+  'Sign in to keep private notes and pick up where you left off.':
+    'निजी टिप्पणी राख्न र छाडेकै ठाउँबाट पढ्न लगइन गर्नुहोस्।',
   Contact: 'सम्पर्क',
   Work: 'कृति',
   'Theme: automatic': 'रङ: स्वचालित',

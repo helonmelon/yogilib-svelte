@@ -12,6 +12,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import type { DB } from './db';
 import { GENESIS, chainHash, journalEnabled } from './journal';
+import { version } from './archive';
 import { readMedia } from './storage';
 
 export const PIER_FORMAT = 'yogilib-pier';
@@ -291,4 +292,36 @@ export async function verifyPier(dir: string) {
     problems.push('Journal does not end at the recorded head');
 
   return { ok: problems.length === 0, problems, manifest };
+}
+
+// Checks a downloaded capsule using only its own contents: the journal chain
+// is unbroken and ends at the recorded head, and replaying the journal's
+// snapshots reproduces every document in it.
+export function verifyCapsule(capsule: any) {
+  const problems: string[] = [];
+  if (capsule?.format !== CAPSULE_FORMAT)
+    return { ok: false, problems: ['Not a Yogilib capsule'] };
+  let prev = GENESIS;
+  const state = new Map<string, Record<string, string> | null>();
+  for (const x of capsule.journal ?? []) {
+    if (
+      x.prev_hash !== prev ||
+      x.hash !== chainHash(prev, x.entry, x.snapshot)
+    ) {
+      problems.push(`Journal chain breaks at entry ${x.seq}`);
+      break;
+    }
+    prev = x.hash;
+    if (x.action === 'delete') state.delete(x.document_id);
+    else state.set(x.document_id, x.snapshot ? JSON.parse(x.snapshot) : null);
+  }
+  if (!problems.length && prev !== capsule.journal_head)
+    problems.push('Journal does not end at the recorded head');
+  if (!problems.length && capsule.journal?.length)
+    for (const d of capsule.documents ?? []) {
+      const logged = state.get(d.id);
+      if (logged && version(logged) !== version(d))
+        problems.push(`Document ${d.id} differs from its journal`);
+    }
+  return { ok: problems.length === 0, problems };
 }

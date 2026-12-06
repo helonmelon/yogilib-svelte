@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { database } from '../src/lib/server/db';
 import { handleAPI } from '../src/lib/server/api';
 import { GENESIS, verifyJournal } from '../src/lib/server/journal';
+import { verifyCapsule } from '../src/lib/server/pier';
 const jars: Record<string, Map<string, string>> = {};
 async function call(path: string, method = 'GET', body?: any, who = 'public') {
   const jar = (jars[who] ??= new Map());
@@ -186,6 +187,16 @@ describe('Archive journal', () => {
     const text = JSON.stringify(r.data);
     expect(text).not.toContain('password');
     expect(text).not.toContain('@demo.yogilib.invalid');
+    // The capsule verifies offline, and edits to it are caught.
+    expect(verifyCapsule(r.data)).toEqual({ ok: true, problems: [] });
+    const forged = structuredClone(r.data);
+    forged.documents[0].title = 'forged';
+    expect(verifyCapsule(forged).problems).toEqual([
+      `Document ${forged.documents[0].id} differs from its journal`,
+    ]);
+    const rewritten = structuredClone(r.data);
+    rewritten.journal[0].entry = rewritten.journal[0].entry.replace('a', 'b');
+    expect(verifyCapsule(rewritten).ok).toBe(false);
   });
 
   it('lets readers download only their own notes and progress', async () => {

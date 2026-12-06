@@ -26,6 +26,7 @@ async function call(path: string, method = 'GET', body?: any, who = 'public') {
   } as any);
   return {
     status: result.status,
+    headers: result.headers,
     data: await result.json().catch(() => undefined),
   };
 }
@@ -128,6 +129,114 @@ describe('Archive journal', () => {
     const after = (await call('journal')).data.changes;
     expect(after[0]).toMatchObject({ action: 'recover', document_id: id });
     expect(after.find((c: any) => c.seq === entry.seq).recoverable).toBe(false);
+  });
+
+  it('replays the journal against the live archive and adopts older documents', async () => {
+    const db = await database();
+    let v = (await call('journal/verify', 'GET', undefined, 'admin')).data;
+    // The seeded sample predates the journal.
+    expect(v.replay.unlogged).toEqual(['1']);
+    expect(v.ok).toBe(true);
+    expect((await call('journal/adopt', 'POST', {}, 'uploader')).status).toBe(
+      403,
+    );
+    expect(
+      (await call('journal/adopt', 'POST', {}, 'admin')).data.adopted,
+    ).toBe(1);
+    expect(
+      (await call('journal/adopt', 'POST', {}, 'admin')).data.adopted,
+    ).toBe(0);
+    v = (await call('journal/verify', 'GET', undefined, 'admin')).data;
+    const total = (await call('documents')).data.total;
+    expect(v.replay).toEqual({
+      matched: total,
+      mismatched: [],
+      unlogged: [],
+      missing: [],
+    });
+    // Adoption is bookkeeping, not a change readers need to see.
+    expect(
+      (await call('journal')).data.changes.some(
+        (c: any) => c.action === 'adopt',
+      ),
+    ).toBe(false);
+    // A change made behind the journal's back is reported.
+    const original = (await db.query('SELECT title FROM documents WHERE id=1'))
+      .rows[0].title;
+    await db.query("UPDATE documents SET title='altered' WHERE id=1");
+    v = (await call('journal/verify', 'GET', undefined, 'admin')).data;
+    expect(v.ok).toBe(false);
+    expect(v.replay.mismatched).toEqual(['1']);
+    await db.query('UPDATE documents SET title=$1 WHERE id=1', [original]);
+    expect(
+      (await call('journal/verify', 'GET', undefined, 'admin')).data.ok,
+    ).toBe(true);
+  });
+
+  it('exports a backup capsule for admins without private data', async () => {
+    expect(
+      (await call('journal/export', 'GET', undefined, 'viewer')).status,
+    ).toBe(403);
+    const r = await call('journal/export', 'GET', undefined, 'admin');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('content-disposition')).toContain('yogilib-capsule-');
+    expect(r.data.format).toBe('yogilib-capsule');
+    expect(r.data.journal_head).toBe(r.data.journal.at(-1).hash);
+    expect(r.data.documents.length).toBe((await call('documents')).data.total);
+    const text = JSON.stringify(r.data);
+    expect(text).not.toContain('password');
+    expect(text).not.toContain('@demo.yogilib.invalid');
+  });
+
+  it('lets readers download only their own notes and progress', async () => {
+    expect((await call('me/export')).status).toBe(401);
+    const note = {
+      quote: 'मूल पाठ',
+      note: 'private',
+      client_key: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+    };
+    expect(
+      (await call('documents/1/notes', 'POST', note, 'viewer')).status,
+    ).toBe(201);
+    const mine = await call('me/export', 'GET', undefined, 'viewer');
+    expect(mine.status).toBe(200);
+    expect(mine.data.account).toEqual({
+      email: 'viewer@demo.yogilib.invalid',
+      role: 'viewer',
+    });
+    expect(mine.data.notes).toHaveLength(1);
+    expect(mine.data.notes[0]).toMatchObject({
+      document_id: '1',
+      note: 'private',
+    });
+    const theirs = await call('me/export', 'GET', undefined, 'admin');
+    expect(theirs.data.notes).toHaveLength(0);
+  });
+
+  it('orders history numerically once there are more than ten entries', async () => {
+    let doc = (await call('documents', 'POST', sample, 'admin')).data;
+    for (let i = 0; i < 11; i++)
+      doc = (
+        await call(
+          'documents/' + doc.id,
+          'PUT',
+          { ...doc, description: 'edit ' + i },
+          'admin',
+        )
+      ).data;
+    const revisions = (
+      await call(`documents/${doc.id}/revisions`, 'GET', undefined, 'admin')
+    ).data.map((r: any) => Number(r.id));
+    expect(revisions.length).toBe(11);
+    expect(revisions).toEqual([...revisions].sort((a, b) => b - a));
+    const v = (await call('journal/verify', 'GET', undefined, 'admin')).data;
+    expect(v.count).toBeGreaterThan(10);
+    expect(v.ok).toBe(true);
+    const capsule = (await call('journal/export', 'GET', undefined, 'admin'))
+      .data;
+    const seqs = capsule.journal.map((e: any) => Number(e.seq));
+    expect(seqs).toEqual([...seqs].sort((a, b) => a - b));
+    expect(seqs.length).toBe(v.count);
   });
 
   it('keeps every document recoverable after delete-all', async () => {

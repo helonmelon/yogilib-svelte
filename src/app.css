@@ -1093,3 +1093,24 @@ footer a {
   background: #f6df96;
   color: inherit;
 }
+/* Dashboard preservation panel */
+.journal-panel {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+}
+.journal-panel h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+}
+.journal-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.journal-replay {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}

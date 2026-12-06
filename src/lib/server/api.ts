@@ -13,7 +13,13 @@ import {
   restoreDocument,
 } from './archive';
 import { saveMedia, removeMedia, mediaResponse } from './storage';
-import { recentChanges, verifyJournal, recoverDocument } from './journal';
+import {
+  recentChanges,
+  verifyJournal,
+  recoverDocument,
+  adoptUnjournaled,
+} from './journal';
+import { exportCapsule } from './pier';
 import type { User } from '../types';
 async function input(request: Request) {
   const reader = request.body?.getReader();
@@ -130,11 +136,49 @@ export async function handleAPI(event: RequestEvent) {
         requireUser('admin');
         return json(await verifyJournal(db));
       }
+      if (path[1] === 'adopt' && method === 'POST')
+        return json(await adoptUnjournaled(db, requireUser('admin')));
+      if (path[1] === 'export' && method === 'GET') {
+        requireUser('admin');
+        const day = new Date().toISOString().slice(0, 10);
+        return json(await exportCapsule(db), {
+          headers: {
+            'Content-Disposition': `attachment; filename="yogilib-capsule-${day}.json"`,
+          },
+        });
+      }
       if (/^\d+$/.test(path[1]) && path[2] === 'recover' && method === 'POST')
         return json(await recoverDocument(db, path[1], requireUser('admin')), {
           status: 201,
         });
       throw new Failure(404, 'Not found');
+    }
+    if (path[0] === 'me' && path[1] === 'export' && method === 'GET') {
+      // A reader's own data, portable: private notes and reading positions.
+      const u = requireUser();
+      const notes = await db.query(
+        'SELECT document_id::text AS document_id,quote,note,client_key,created_at FROM document_notes WHERE user_id=$1 ORDER BY id',
+        [u.id],
+      );
+      const progress = await db.query(
+        'SELECT document_id::text AS document_id,position,updated_at FROM reading_progress WHERE user_id=$1 ORDER BY reading_progress.document_id',
+        [u.id],
+      );
+      return json(
+        {
+          format: 'yogilib-reader-data',
+          version: 1,
+          created_at: new Date().toISOString(),
+          account: { email: u.email, role: u.role },
+          notes: notes.rows,
+          progress: progress.rows,
+        },
+        {
+          headers: {
+            'Content-Disposition': 'attachment; filename="yogilib-my-data.json"',
+          },
+        },
+      );
     }
     if (path[0] !== 'documents') throw new Failure(404, 'Not found');
     const id = path[1];
@@ -202,7 +246,7 @@ export async function handleAPI(event: RequestEvent) {
       await getDocument(db, id);
       if (method === 'GET') {
         const r = await db.query(
-          'SELECT id::text,quote,note,client_key FROM document_notes WHERE document_id=$1 AND user_id=$2 ORDER BY id',
+          'SELECT id::text,quote,note,client_key FROM document_notes WHERE document_id=$1 AND user_id=$2 ORDER BY document_notes.id',
           [id, u.id],
         );
         return json(r.rows);
@@ -272,7 +316,7 @@ export async function handleAPI(event: RequestEvent) {
       await getDocument(db, id);
       if (method === 'GET') {
         const r = await db.query(
-          'SELECT id::text,created_at,snapshot FROM document_revisions WHERE document_id=$1 ORDER BY id DESC',
+          'SELECT id::text,created_at,snapshot FROM document_revisions WHERE document_id=$1 ORDER BY document_revisions.id DESC',
           [id],
         );
         return json(

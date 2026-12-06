@@ -192,7 +192,7 @@ export async function deleteDocument(db: DB, id: string, user: User) {
     const d = documentRow(raw);
     if (!canDelete(user, d))
       throw new Failure(403, 'You can only delete documents you uploaded.');
-    await record(tx, 'delete', raw, user, { snapshot: true });
+    await record(tx, 'delete', raw, user);
     for (const table of [
       'document_notes',
       'document_revisions',
@@ -208,7 +208,7 @@ export async function deleteAllDocuments(db: DB, user: User) {
   return db.transaction(async (tx) => {
     const documents = await tx.query('SELECT * FROM documents ORDER BY id');
     for (const row of documents.rows)
-      await record(tx, 'delete', row, user, { snapshot: true, bulk: true });
+      await record(tx, 'delete', row, user, { bulk: true });
     for (const table of [
       'document_notes',
       'document_revisions',

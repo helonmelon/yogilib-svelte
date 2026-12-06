@@ -4,7 +4,7 @@
   import { page } from '$app/stores';
   import { goto, invalidateAll, beforeNavigate } from '$app/navigation';
   import { locale, t, dirty } from '$lib/i18n';
-  import { send } from '$lib/client/api';
+  import { send, assetURL } from '$lib/client/api';
   import { clearPrivate, pendingFor, sync } from '$lib/client/offline';
   let { data, children } = $props();
   let notice = $state('');
@@ -141,5 +141,9 @@
 <main id="main">{@render children()}</main>
 <footer>
   <span>Yogilib — योगी नरहरिनाथको स्मृतिमा (१९७१–२०५९)</span>
-  <nav><a href="mailto:yogilib108@gmail.com">Contact</a></nav>
+  <nav>
+    {#if user}<a href={assetURL('/api/me/export')} download
+        >{$t('Download my data')}</a
+      >{/if}<a href="mailto:yogilib108@gmail.com">{$t('Contact')}</a>
+  </nav>
 </footer>

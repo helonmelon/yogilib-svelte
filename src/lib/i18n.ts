@@ -121,6 +121,18 @@ const added: Record<string, string> = {
   'Sign in to save private notes and your reading place on every device.':
     'निजी टिप्पणी र पढेको स्थान हरेक उपकरणमा राख्न लगइन गर्नुहोस्।',
   'Start exploring': 'हेर्न सुरु गर्नुहोस्',
+  Preservation: 'संरक्षण',
+  'Download backup': 'ब्याकअप डाउनलोड गर्नुहोस्',
+  'Added to the journal': 'अभिलेख-पुस्तिकामा थपियो',
+  'The archive differs from its journal':
+    'अभिलेखालय यसको अभिलेख-पुस्तिकासँग मेल खाँदैन',
+  'Matching the journal': 'अभिलेख-पुस्तिकासँग मेल खाने',
+  'Changed outside the journal': 'अभिलेख-पुस्तिका बाहिर परिवर्तन गरिएका',
+  'Missing without a deletion entry': 'हटाइएको प्रविष्टि बिना हराएका',
+  'Not yet in the journal': 'अभिलेख-पुस्तिकामा अझै नभएका',
+  'Add to journal': 'अभिलेख-पुस्तिकामा थप्नुहोस्',
+  'Download my data': 'मेरो डेटा डाउनलोड गर्नुहोस्',
+  Contact: 'सम्पर्क',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

@@ -3,6 +3,7 @@
   import { goto } from '$app/navigation';
   import { api } from '$lib/client/api';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+  import JournalPanel from '$lib/components/JournalPanel.svelte';
   let { data } = $props();
   let busy = $state(false);
   let error = $state('');
@@ -33,12 +34,13 @@
     {busy ? 'Deleting…' : 'Delete all documents'}
   </button>
 </div>
+<JournalPanel />
 <ArchiveList {data} admin />
 <ConfirmDialog
   open={confirmAll}
   title="Delete all documents?"
   message="Every document, note, revision, and reading position will be permanently deleted."
-  busy={busy}
+  {busy}
   onconfirm={confirmDeleteAll}
   oncancel={() => (confirmAll = false)}
 />

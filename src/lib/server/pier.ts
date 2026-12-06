@@ -88,7 +88,7 @@ export async function exportPier(
     const documents: Record<string, any>[] = [];
     for await (const row of pages(
       tx,
-      'SELECT id::text AS id,title,title_np,category,description,body_html,body_text,lang,script,orig_author,orig_author_np,orig_year,orig_month,orig_day,file_path,uploaded_by::text AS uploaded_by,created_at FROM documents WHERE id>$1 ORDER BY id LIMIT 200',
+      'SELECT id::text AS id,title,title_np,category,description,body_html,body_text,lang,script,orig_author,orig_author_np,orig_year,orig_month,orig_day,file_path,uploaded_by::text AS uploaded_by,created_at FROM documents WHERE id>$1 ORDER BY documents.id LIMIT 200',
       'id',
     )) {
       let original: string | null = null;
@@ -114,7 +114,7 @@ export async function exportPier(
     const revisions: Record<string, any>[] = [];
     for await (const row of pages(
       tx,
-      'SELECT id::text AS id,document_id::text AS document_id,snapshot,created_at FROM document_revisions WHERE id>$1 ORDER BY id LIMIT 200',
+      'SELECT id::text AS id,document_id::text AS document_id,snapshot,created_at FROM document_revisions WHERE id>$1 ORDER BY document_revisions.id LIMIT 200',
       'id',
     ))
       revisions.push(row);
@@ -126,7 +126,7 @@ export async function exportPier(
     if (await journalEnabled(tx))
       for await (const row of pages(
         tx,
-        'SELECT seq::text AS seq,action,document_id::text AS document_id,entry,snapshot,prev_hash,hash FROM archive_journal WHERE seq>$1 ORDER BY seq LIMIT 500',
+        'SELECT seq::text AS seq,action,document_id::text AS document_id,entry,snapshot,prev_hash,hash FROM archive_journal WHERE seq>$1 ORDER BY archive_journal.seq LIMIT 500',
         'seq',
       )) {
         journal.push(row);
@@ -166,6 +166,43 @@ export async function exportPier(
       { flag: 'wx' },
     );
     return manifest;
+  });
+}
+
+// The same public archive as one JSON download (no originals), for admins of
+// a hosted server who cannot run `npm run pier` next to the database.
+export const CAPSULE_FORMAT = 'yogilib-capsule';
+export async function exportCapsule(db: DB) {
+  return db.transaction(async (tx) => {
+    await tx.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    const collect = async (sql: string, key: string) => {
+      const rows: Record<string, any>[] = [];
+      for await (const row of pages(tx, sql, key)) rows.push(plain(row));
+      return rows;
+    };
+    const documents = await collect(
+      'SELECT id::text AS id,title,title_np,category,description,body_html,body_text,lang,script,orig_author,orig_author_np,orig_year,orig_month,orig_day,file_path,uploaded_by::text AS uploaded_by,created_at FROM documents WHERE id>$1 ORDER BY documents.id LIMIT 200',
+      'id',
+    );
+    const revisions = await collect(
+      'SELECT id::text AS id,document_id::text AS document_id,snapshot,created_at FROM document_revisions WHERE id>$1 ORDER BY document_revisions.id LIMIT 200',
+      'id',
+    );
+    const journal = (await journalEnabled(tx))
+      ? await collect(
+          'SELECT seq::text AS seq,action,document_id::text AS document_id,entry,snapshot,prev_hash,hash FROM archive_journal WHERE seq>$1 ORDER BY archive_journal.seq LIMIT 500',
+          'seq',
+        )
+      : [];
+    return {
+      format: CAPSULE_FORMAT,
+      version: 1,
+      created_at: new Date().toISOString(),
+      journal_head: journal.at(-1)?.hash ?? GENESIS,
+      documents,
+      revisions,
+      journal,
+    };
   });
 }
 

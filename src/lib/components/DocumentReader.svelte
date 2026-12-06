@@ -47,11 +47,12 @@
   // opened on wider screens after mount, where it sits in a sidebar.
   let tocOpen = $state(false),
     currentId = $state('');
-  // Phones get the reading tools as a bottom sheet behind a floating button.
+  // Tablets and phones get the reading tools as a sheet behind a floating
+  // button (matches the 1050px breakpoint in app.css).
   let toolsOpen = $state(false),
     sheet = $state<HTMLElement>(),
     fab = $state<HTMLButtonElement>();
-  const phone = () => matchMedia('(max-width: 700px)').matches;
+  const sheetMode = () => matchMedia('(max-width: 1050px)').matches;
   function openTools() {
     toolsOpen = true;
     tick().then(() => sheet?.querySelector<HTMLElement>('.sheet-close')?.focus());
@@ -596,9 +597,9 @@
       onsubmit={(e) => {
         e.preventDefault();
         find();
-        // On a phone, step aside so the first match is visible; the
+        // In sheet mode, step aside so the first match is visible; the
         // floating find bar keeps next/previous within reach.
-        if (found && phone()) closeTools();
+        if (found && sheetMode()) closeTools();
       }}
     >
       <label for="find-in-document">{$t('Find in document')}</label>

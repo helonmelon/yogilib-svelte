@@ -2254,96 +2254,31 @@ main[aria-busy='true'] {
     display: block;
   }
 }
-@media (max-width: 700px) {
-  .masthead {
-    position: relative;
-    grid-template-columns: 1fr auto;
-    grid-template-areas: 'brand actions' 'nav nav';
-    gap: 0.6rem 0.75rem;
-    padding: 0.75rem 1rem 0.6rem;
-  }
-  .brand {
-    grid-area: brand;
-    font-size: 1.3rem;
-  }
-  .brand img {
-    width: 40px;
-    height: 40px;
-  }
-  .mast-actions {
-    grid-area: actions;
-    gap: 0.25rem;
-  }
-  .navigation {
-    grid-area: nav;
-    margin: 0 -1rem;
-    padding: 0 0.75rem;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
-  }
-  .navigation::-webkit-scrollbar {
-    display: none;
-  }
-  /* A lone "Archive" link duplicates the logo link; drop the row. */
-  .navigation:has(> a:only-child) {
-    display: none;
-  }
-  .nav-status {
-    display: none;
-  }
-  .archive,
-  .editor-page {
-    margin: 2rem auto;
-    padding: 0 1rem;
-  }
-  .reader-grid {
-    display: flex;
-    flex-direction: column;
-    padding: 0 1rem;
-    margin: 1.5rem auto;
-    gap: 1.3rem;
-  }
-  .contents details {
-    position: static;
-    max-height: none;
-    padding: 0.35rem 1rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-  }
-  .contents summary {
-    padding: 0.55rem 0;
-  }
-  .contents nav {
-    max-height: 45vh;
-    overflow: auto;
-    margin-bottom: 0.8rem;
-  }
-  /* Reading tools become a bottom sheet opened from a floating "Aa". */
+@media (max-width: 1050px) {
+  /* Tablets and phones: reading tools open as a sheet from a floating "Aa". */
   .reader-grid > .reader-tools {
     position: fixed;
-    inset: auto 0 0;
+    inset: auto auto calc(1rem + env(safe-area-inset-bottom)) 50%;
     z-index: 60;
     display: block;
+    width: min(32rem, calc(100% - 2rem));
     max-height: min(78vh, 34rem);
     overflow: auto;
     overscroll-behavior: contain;
-    padding: 0.35rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+    padding: 0.35rem 1.25rem 1.25rem;
     border: 1px solid var(--line);
-    border-bottom: 0;
-    border-radius: 1.25rem 1.25rem 0 0;
+    border-radius: 1.25rem;
     background: var(--surface);
-    box-shadow: 0 -0.75rem 2.5rem rgb(48 27 17 / 18%);
+    box-shadow: var(--shadow-lg);
     font-size: 0.9rem;
-    transform: translateY(105%);
+    transform: translate(-50%, calc(100% + 2rem));
     visibility: hidden;
     transition:
       transform 0.32s var(--ease),
       visibility 0s linear 0.32s;
   }
   .reader-grid > .reader-tools.open {
-    transform: none;
+    transform: translate(-50%, 0);
     visibility: visible;
     transition: transform 0.32s var(--ease);
   }
@@ -2484,6 +2419,90 @@ main[aria-busy='true'] {
     font-variant-numeric: tabular-nums;
     color: var(--ink-2);
   }
+  /* Leave room so the last lines and the footer clear the floating button. */
+  .reader-grid {
+    padding-bottom: 4.5rem;
+  }
+}
+@media (max-width: 700px) {
+  .masthead {
+    position: relative;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'brand actions' 'nav nav';
+    gap: 0.6rem 0.75rem;
+    padding: 0.75rem 1rem 0.6rem;
+  }
+  .brand {
+    grid-area: brand;
+    font-size: 1.3rem;
+  }
+  .brand img {
+    width: 40px;
+    height: 40px;
+  }
+  .mast-actions {
+    grid-area: actions;
+    gap: 0.25rem;
+  }
+  .navigation {
+    grid-area: nav;
+    margin: 0 -1rem;
+    padding: 0 0.75rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .navigation::-webkit-scrollbar {
+    display: none;
+  }
+  /* A lone "Archive" link duplicates the logo link; drop the row. */
+  .navigation:has(> a:only-child) {
+    display: none;
+  }
+  .nav-status {
+    display: none;
+  }
+  .archive,
+  .editor-page {
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  .reader-grid {
+    display: flex;
+    flex-direction: column;
+    padding: 0 1rem;
+    margin: 1.5rem auto;
+    gap: 1.3rem;
+  }
+  .contents details {
+    position: static;
+    max-height: none;
+    padding: 0.35rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .contents summary {
+    padding: 0.55rem 0;
+  }
+  .contents nav {
+    max-height: 45vh;
+    overflow: auto;
+    margin-bottom: 0.8rem;
+  }
+  /* Phones: the sheet docks to the bottom edge, full width. */
+  .reader-grid > .reader-tools {
+    inset: auto 0 0;
+    width: auto;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+    border-bottom: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -0.75rem 2.5rem rgb(48 27 17 / 18%);
+    transform: translateY(105%);
+  }
+  .reader-grid > .reader-tools.open {
+    transform: none;
+  }
   .archive.has-hero {
     margin-top: 1rem;
   }
@@ -2508,10 +2527,7 @@ main[aria-busy='true'] {
     margin-bottom: 1.25rem;
     font-size: 0.95rem;
   }
-  /* Leave room so the last lines and the footer clear the floating button. */
-  .reader-grid {
-    padding-bottom: 4.5rem;
-  }
+
   .reader-grid > .back-link {
     order: -1;
     margin-bottom: -0.6rem;

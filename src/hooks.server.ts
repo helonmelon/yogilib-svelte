@@ -1,4 +1,4 @@
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 // A hosted preview is private: one shared password (HTTP Basic auth) guards every page.

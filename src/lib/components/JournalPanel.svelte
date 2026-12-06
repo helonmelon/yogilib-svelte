@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { t } from '$lib/i18n';
-  import { api, assetURL } from '$lib/client/api';
+  import { t } from '#lib/i18n.ts';
+  import { api, assetURL } from '#lib/client/api.ts';
   // Admin preservation tools: verify the journal against the live archive,
   // bring pre-journal documents into it, and download a full backup.
   type Verify = {

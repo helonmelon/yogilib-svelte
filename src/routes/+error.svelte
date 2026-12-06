@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { page } from '$app/stores';
-  import { t } from '$lib/i18n';
-  const status = $derived($page.status);
+  import { page } from '$app/state';
+  import { t } from '#lib/i18n.ts';
+  const status = $derived(page.status);
   const heading = $derived(
     status === 404
       ? 'Page not found'
@@ -18,7 +18,7 @@
         ? 'Your account doesn’t have permission for this page.'
         : status === 401
           ? 'This page is only available to signed-in contributors.'
-          : $page.error?.message || 'Please try again in a moment.',
+          : page.error?.message || 'Please try again in a moment.',
   );
 </script>
 

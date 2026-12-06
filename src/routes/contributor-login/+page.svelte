@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { goto, invalidateAll } from '$app/navigation';
-  import { t } from '$lib/i18n';
-  import { send } from '$lib/client/api';
-  import AuthAside from '$lib/components/AuthAside.svelte';
+  import { goto, refreshAll } from '$app/navigation';
+  import { t } from '#lib/i18n.ts';
+  import { send } from '#lib/client/api.ts';
+  import AuthAside from '#lib/components/AuthAside.svelte';
   let { data } = $props();
   let email = $state(''),
     password = $state(''),
@@ -31,7 +31,7 @@
         role ? { role } : { email, password },
       );
       password = '';
-      await invalidateAll();
+      await refreshAll();
       await goto('/');
     } catch (e) {
       error = (e as Error).message;

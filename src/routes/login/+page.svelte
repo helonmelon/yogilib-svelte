@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { t } from '$lib/i18n';
-  import AuthAside from '$lib/components/AuthAside.svelte';
+  import { t } from '#lib/i18n.ts';
+  import AuthAside from '#lib/components/AuthAside.svelte';
 </script>
 
 <svelte:head><title>{$t('Sign in')} · Yogilib</title></svelte:head>

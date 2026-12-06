@@ -1,16 +1,16 @@
 <script lang="ts">
   import '../app.css';
   import { onMount } from 'svelte';
-  import { page, navigating } from '$app/stores';
+  import { page, navigating } from '$app/state';
   import {
     goto,
-    invalidateAll,
+    refreshAll,
     beforeNavigate,
     onNavigate,
   } from '$app/navigation';
-  import { locale, t, dirty } from '$lib/i18n';
-  import { send, assetURL } from '$lib/client/api';
-  import { clearPrivate, pendingFor, sync } from '$lib/client/offline';
+  import { locale, t, dirty } from '#lib/i18n.ts';
+  import { send, assetURL } from '#lib/client/api.ts';
+  import { clearPrivate, pendingFor, sync } from '#lib/client/offline.ts';
   let { data, children } = $props();
   let notice = $state('');
   let online = $state(true);
@@ -20,7 +20,7 @@
   // Show the loading bar only when a navigation takes long enough to notice.
   let loading = $state(false);
   $effect(() => {
-    if (!$navigating) {
+    if (!navigating.to) {
       loading = false;
       return;
     }
@@ -86,7 +86,7 @@
       await send('logout', {});
       if (user) await clearPrivate(user.id);
       localStorage.removeItem('yogilib-identity');
-      await invalidateAll();
+      await refreshAll();
       await goto('/login');
     } catch (e) {
       notice = (e as Error).message;
@@ -174,28 +174,28 @@
   >
   <nav class="navigation" aria-label="Main">
     <a
-      class:active={$page.url.pathname === '/'}
-      aria-current={$page.url.pathname === '/' ? 'page' : undefined}
+      class:active={page.url.pathname === '/'}
+      aria-current={page.url.pathname === '/' ? 'page' : undefined}
       href="/">{$t('Archive')}</a
     ><a
-      class:active={$page.url.pathname === '/changes'}
-      aria-current={$page.url.pathname === '/changes' ? 'page' : undefined}
+      class:active={page.url.pathname === '/changes'}
+      aria-current={page.url.pathname === '/changes' ? 'page' : undefined}
       href="/changes">{$t('Recent changes')}</a
     ><a
-      class:active={$page.url.pathname === '/ask'}
-      aria-current={$page.url.pathname === '/ask' ? 'page' : undefined}
+      class:active={page.url.pathname === '/ask'}
+      aria-current={page.url.pathname === '/ask' ? 'page' : undefined}
       href="/ask">{$t('Ask the archive')}</a
     >{#if user?.role === 'admin' || user?.role === 'uploader'}<a
-        class:active={$page.url.pathname === '/upload'}
-        aria-current={$page.url.pathname === '/upload' ? 'page' : undefined}
+        class:active={page.url.pathname === '/upload'}
+        aria-current={page.url.pathname === '/upload' ? 'page' : undefined}
         href="/upload">{$t('Upload')}</a
       >{/if}{#if user?.role === 'admin'}<a
-        class:active={$page.url.pathname === '/dashboard'}
-        aria-current={$page.url.pathname === '/dashboard' ? 'page' : undefined}
+        class:active={page.url.pathname === '/dashboard'}
+        aria-current={page.url.pathname === '/dashboard' ? 'page' : undefined}
         href="/dashboard">{$t('Dashboard')}</a
       >{/if}<a
-      class:active={$page.url.pathname === '/support'}
-      aria-current={$page.url.pathname === '/support' ? 'page' : undefined}
+      class:active={page.url.pathname === '/support'}
+      aria-current={page.url.pathname === '/support' ? 'page' : undefined}
       href="/support">{$t('Support')}</a
     >
   </nav>

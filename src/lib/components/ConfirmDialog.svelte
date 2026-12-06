@@ -6,14 +6,14 @@
     busy = false,
     onconfirm,
     oncancel,
-  } = $props<{
+  }: {
     open: boolean;
     title: string;
     message: string;
     busy?: boolean;
     onconfirm: () => void;
     oncancel: () => void;
-  }>();
+  } = $props();
 </script>
 
 {#if open}

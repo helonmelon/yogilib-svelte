@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
-  import { t } from '$lib/i18n';
-  import { api, send } from '$lib/client/api';
+  import { page } from '$app/state';
+  import { t } from '#lib/i18n.ts';
+  import { api, send } from '#lib/client/api.ts';
   type Provider = {
     id: string;
     name: string;
@@ -19,7 +19,7 @@
   let error = $state('');
   let history = $state<any[]>([]);
   const provider = $derived(list.find((p) => p.id === chosen));
-  const result = $derived($page.url.searchParams.get('result'));
+  const result = $derived(page.url.searchParams.get('result'));
   const messages: Record<string, string> = {
     thanks: 'Thank you. Your contribution was received.',
     pending: 'Your payment is still being confirmed. Please check back later.',

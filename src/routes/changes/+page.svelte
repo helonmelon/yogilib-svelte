@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { page } from '$app/stores';
-  import { goto, invalidateAll } from '$app/navigation';
-  import { locale, t } from '$lib/i18n';
-  import { api } from '$lib/client/api';
+  import { page } from '$app/state';
+  import { goto, refreshAll } from '$app/navigation';
+  import { locale, t } from '#lib/i18n.ts';
+  import { api } from '#lib/client/api.ts';
   let { data } = $props();
-  const admin = $derived($page.data.session?.user?.role === 'admin');
+  const admin = $derived(page.data.session?.user?.role === 'admin');
   let busy = $state('');
   let message = $state('');
   let integrity = $state<{
@@ -49,7 +49,7 @@
       await goto(`/document/${id}`);
     } catch (e) {
       message = (e as Error).message;
-      await invalidateAll();
+      await refreshAll();
     } finally {
       busy = '';
     }

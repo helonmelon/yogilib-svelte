@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.17"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*"
   },
   "scripts": {
     "dev": "npm run build:offline && cross-env YOGILIB_DATABASE=pglite vite --host 127.0.0.1 --port 5173",
@@ -35,7 +38,7 @@
     "@electric-sql/pglite": "^0.5.8",
     "@fontsource/hind": "^5.3.0",
     "@fontsource/labrada": "^5.3.0",
-    "@sveltejs/kit": "^2.62.0",
+    "@sveltejs/kit": "^3.4.1",
     "bcryptjs": "^3.0.2",
     "idb": "^8.0.3",
     "onnxruntime-web": "^1.31.1",
@@ -47,9 +50,9 @@
   "devDependencies": {
     "@capacitor/cli": "^8.5.2",
     "@playwright/test": "^1.56.0",
-    "@sveltejs/adapter-node": "^5.5.7",
-    "@sveltejs/adapter-static": "^3.0.10",
-    "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@sveltejs/adapter-node": "^6.0.6",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.6",
     "@types/sanitize-html": "^2.16.0",
@@ -57,10 +60,10 @@
     "fake-indexeddb": "^6.2.5",
     "prettier": "^3.9.9",
     "prettier-plugin-svelte": "^4.1.1",
-    "svelte-check": "^4.3.3",
+    "svelte-check": "^4.7.8",
     "tsx": "^4.20.6",
-    "typescript": "^5.9.3",
-    "vite": "^7.2.2",
-    "vitest": "^3.2.4"
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

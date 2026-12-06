@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { t, locale } from '$lib/i18n';
-  import { api, send } from '$lib/client/api';
+  import { t, locale } from '#lib/i18n.ts';
+  import { api, send } from '#lib/client/api.ts';
   import AIAnswer from './AIAnswer.svelte';
   let { docId, signedIn }: { docId: string; signedIn: boolean } = $props();
   let available = $state(false),

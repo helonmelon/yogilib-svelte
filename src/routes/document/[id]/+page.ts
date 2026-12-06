@@ -1,6 +1,6 @@
-import { browser } from '$app/environment';
-import { api, APIError } from '$lib/client/api';
-import { getCached } from '$lib/client/offline';
+import { browser } from '$app/env';
+import { api, APIError } from '#lib/client/api.ts';
+import { getCached } from '#lib/client/offline.ts';
 import { error } from '@sveltejs/kit';
 export const load = async ({ params, fetch }: any) => {
   try {

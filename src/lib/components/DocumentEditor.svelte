@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
-  import { goto, invalidateAll } from '$app/navigation';
-  import { t, dirty } from '$lib/i18n';
-  import { api, send } from '$lib/client/api';
-  import { categories, type ArchiveDocument } from '$lib/types';
-  import { MAX_UPLOAD_MB } from '$lib/limits';
-  import { preetiToUnicode } from '$lib/converters/preeti-unicode';
-  import { itransToUnicode } from '$lib/converters/itrans-unicode';
+  import { goto, refreshAll } from '$app/navigation';
+  import { t, dirty } from '#lib/i18n.ts';
+  import { api, send } from '#lib/client/api.ts';
+  import { categories, type ArchiveDocument } from '#lib/types.ts';
+  import { MAX_UPLOAD_MB } from '#lib/limits.ts';
+  import { preetiToUnicode } from '#lib/converters/preeti-unicode.js';
+  import { itransToUnicode } from '#lib/converters/itrans-unicode.js';
   import OcrPanel from './OcrPanel.svelte';
   import 'quill/dist/quill.snow.css';
   let { doc = null }: { doc?: ArchiveDocument | null } = $props();
@@ -195,7 +195,7 @@
         result = await api('documents', { method: 'POST', body: data });
       }
       dirty.set(false);
-      await invalidateAll();
+      await refreshAll();
       await goto('/document/' + result.id);
     } catch (e) {
       error = (e as Error).message;

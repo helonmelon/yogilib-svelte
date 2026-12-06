@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { t } from '$lib/i18n';
-  import type { OcrMode } from '$lib/ocr/pipeline';
+  import { t } from '#lib/i18n.ts';
+  import type { OcrMode } from '#lib/ocr/pipeline.ts';
 
   let {
     original = null,
@@ -27,7 +27,7 @@
     done = false;
     status = $t('Preparing OCR model…');
     try {
-      const { ocrImage } = await import('$lib/ocr/web');
+      const { ocrImage } = await import('#lib/ocr/web.ts');
       const result = await ocrImage(source, mode, (n, total) => {
         status = `${$t('Reading lines…')} ${n} / ${total}`;
       });

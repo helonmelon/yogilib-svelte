@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { t, locale } from '$lib/i18n';
-  import { api, send } from '$lib/client/api';
-  import AIAnswer from '$lib/components/AIAnswer.svelte';
+  import { t, locale } from '#lib/i18n.ts';
+  import { api, send } from '#lib/client/api.ts';
+  import AIAnswer from '#lib/components/AIAnswer.svelte';
   let { data } = $props();
   const user = $derived(data.session?.user);
   let available = $state<boolean | null>(null),

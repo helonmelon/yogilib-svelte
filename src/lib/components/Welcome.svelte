@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { page } from '$app/stores';
-  import { t } from '$lib/i18n';
+  import { page } from '$app/state';
+  import { t } from '#lib/i18n.ts';
   // Shown once to first-time visitors; remembered on this device only.
   const KEY = 'yogilib-welcomed';
   let open = $state(false);
-  const user = $derived($page.data.session?.user);
+  const user = $derived(page.data.session?.user);
   onMount(() => {
     try {
       open = !localStorage.getItem(KEY);

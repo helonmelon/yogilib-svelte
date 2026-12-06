@@ -156,6 +156,37 @@ const added: Record<string, string> = {
   'Add to journal': 'अभिलेख-पुस्तिकामा थप्नुहोस्',
   'Download my data': 'मेरो डेटा डाउनलोड गर्नुहोस्',
   Contact: 'सम्पर्क',
+  Support: 'सहयोग',
+  'Support the archive': 'अभिलेखालयलाई सहयोग गर्नुहोस्',
+  'Yogilib keeps Yogi Narharinath’s works and Nepal’s historical record open to everyone. Contributions pay for hosting, scanning and preservation.':
+    'योगिलिबले योगी नरहरिनाथका कृति र नेपालको ऐतिहासिक अभिलेख सबैका लागि खुला राख्छ। सहयोग रकम होस्टिङ, स्क्यानिङ र संरक्षणमा खर्च हुन्छ।',
+  'Thank you. Your contribution was received.':
+    'धन्यवाद। तपाईंको सहयोग प्राप्त भयो।',
+  'Your payment is still being confirmed. Please check back later.':
+    'तपाईंको भुक्तानी पुष्टि हुँदैछ। कृपया पछि हेर्नुहोस्।',
+  'The payment was not completed. You have not been charged.':
+    'भुक्तानी पूरा भएन। तपाईंबाट रकम काटिएको छैन।',
+  'The payment was cancelled.': 'भुक्तानी रद्द गरियो।',
+  'Online contributions are not open yet. Please write to us to help.':
+    'अनलाइन सहयोग अहिले खुला छैन। सहयोग गर्न हामीलाई लेख्नुहोस्।',
+  'Payment method': 'भुक्तानी विधि',
+  'Within Nepal': 'नेपालभित्र',
+  International: 'अन्तर्राष्ट्रिय',
+  Amount: 'रकम',
+  'Opening payment…': 'भुक्तानी खुल्दैछ…',
+  'Continue to payment': 'भुक्तानीतर्फ जानुहोस्',
+  'You will finish on the payment provider’s page. Yogilib never sees or stores card or wallet details.':
+    'भुक्तानी प्रदायकको पृष्ठमा पूरा हुनेछ। योगिलिबले कार्ड वा वालेटको विवरण देख्दैन र राख्दैन।',
+  'Recent contributions': 'हालका सहयोगहरू',
+  Date: 'मिति',
+  Method: 'विधि',
+  Status: 'स्थिति',
+  paid: 'प्राप्त',
+  pending: 'बाँकी',
+  failed: 'असफल',
+  'This payment method is not available': 'यो भुक्तानी विधि उपलब्ध छैन',
+  'Enter a whole amount within the allowed range':
+    'अनुमति भएको सीमाभित्र पूर्ण रकम लेख्नुहोस्',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

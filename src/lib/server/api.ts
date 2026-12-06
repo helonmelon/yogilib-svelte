@@ -21,6 +21,13 @@ import {
 } from './journal';
 import { exportCapsule } from './pier';
 import { aiAvailable, askArchive, documentAid } from './ai';
+import {
+  providers,
+  startContribution,
+  completeReturn,
+  stripeWebhook,
+  recentContributions,
+} from './payments';
 import type { User } from '../types';
 async function input(request: Request) {
   const reader = request.body?.getReader();
@@ -188,6 +195,45 @@ export async function handleAPI(event: RequestEvent) {
         const u = requireUser();
         const b = await input(request);
         return json(await askArchive(db, b.question, b.lang, u));
+      }
+      throw new Failure(404, 'Not found');
+    }
+    if (path[0] === 'support') {
+      const origin = (process.env.PUBLIC_APP_ORIGIN || url.origin).replace(
+        /\/$/,
+        '',
+      );
+      if (!path[1] && method === 'GET') return json({ providers: providers() });
+      if (!path[1] && method === 'POST')
+        return json(
+          await startContribution(db, await input(request), user, origin),
+        );
+      if (path[1] === 'contributions' && method === 'GET') {
+        requireUser('admin');
+        return json(await recentContributions(db));
+      }
+      if (
+        (path[1] === 'esewa' || path[1] === 'khalti') &&
+        path[2] === 'return' &&
+        method === 'GET'
+      ) {
+        const result = await completeReturn(db, path[1], url);
+        return new Response(null, {
+          status: 303,
+          headers: { Location: `${origin}/support?result=${result}` },
+        });
+      }
+      if (path[1] === 'stripe' && path[2] === 'webhook' && method === 'POST') {
+        const payload = await request.text();
+        if (payload.length > 1_000_000)
+          throw new Failure(413, 'Request too large');
+        return json(
+          await stripeWebhook(
+            db,
+            payload,
+            request.headers.get('stripe-signature') || '',
+          ),
+        );
       }
       throw new Failure(404, 'Not found');
     }

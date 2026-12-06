@@ -128,7 +128,9 @@
   >{#if user?.role === 'admin' || user?.role === 'uploader'}<a href="/upload"
       >{$t('Upload')}</a
     >{/if}{#if user?.role === 'admin'}<a href="/dashboard">{$t('Dashboard')}</a
-    >{/if}<span class="nav-status"
+    >{/if}<a class:active={$page.url.pathname === '/support'} href="/support"
+    >{$t('Support')}</a
+  ><span class="nav-status"
     >{#if !online}{$t('Offline')}{:else if user}<button
         class="quiet"
         onclick={syncNow}

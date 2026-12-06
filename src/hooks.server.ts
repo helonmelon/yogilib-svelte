@@ -38,6 +38,9 @@ export const handle: Handle = async ({ event, resolve }) => {
   const origin = event.request.headers.get('origin');
   const trusted = new Set([
     event.url.origin,
+    // Dev server behind an HTTPS proxy (e.g. `tailscale serve`) sees plain
+    // http, while the browser sends the https origin of the same host.
+    ...(import.meta.env.DEV ? [`https://${event.url.host}`] : []),
     process.env.PUBLIC_APP_ORIGIN,
     'capacitor://localhost',
     'https://localhost',

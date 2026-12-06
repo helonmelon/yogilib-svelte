@@ -56,13 +56,13 @@ Other top-level pieces:
 | Path                        | Purpose                                                                                                                                              |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `migrations/*.sql`          | Additive schema (001 platform, 002 journal, 003 contributions), applied in name order; external databases only via `npm run db:migrate` after review |
-| `scripts/`                  | `migrate.ts`, `pier.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`                                                                       |
+| `scripts/`                  | `migrate.ts`, `pier.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`, `preview-windows.ps1`                                                |
 | `tests/`                    | Vitest: platform, journal, pier, ai, payments, offline                                                                                               |
 | `static/static/`            | Fonts, images, legacy CSS/JS                                                                                                                         |
 | `android/`, `ios/`          | Capacitor native projects (`capacitor.config.ts`)                                                                                                    |
 | `Dockerfile`, `render.yaml` | Server container; free password-protected Render preview                                                                                             |
 | `.env.example`              | Configuration template, including optional AI and payment keys                                                                                       |
-| `docs/`                     | `vision.md`, `architecture.md`, `ai.md`, `payments.md`, `migration.md`, `hosting.md`, `verification.md`, this map                                    |
+| `docs/`                     | `vision.md`, `architecture.md`, `ai.md`, `payments.md`, `migration.md`, `hosting.md`, `verification.md`, `tailscale-preview.md`, this map            |
 
 ## 3. How a request flows
 

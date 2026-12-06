@@ -8,8 +8,10 @@ export const load = async ({ fetch, url, parent }: any) => {
       category: url.searchParams.get('cat') || 'सबै',
     };
   } catch (e) {
-    if (session.offline) return { documents: [], total: 0, offset: 0, query: '', category: 'सबै' };
-    if (e instanceof APIError && e.status === 401) return { documents: [], total: 0, offset: 0, query: '', category: 'सबै' };
+    if (session.offline)
+      return { documents: [], total: 0, offset: 0, query: '', category: 'सबै' };
+    if (e instanceof APIError && e.status === 401)
+      return { documents: [], total: 0, offset: 0, query: '', category: 'सबै' };
     throw e;
   }
 };

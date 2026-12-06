@@ -73,7 +73,8 @@
               class="danger"
               disabled={deleting === doc.id}
               onclick={() => deleteDocument(doc.id)}
-            >{deleting === doc.id ? 'Deleting…' : $t('Delete')}</button>
+              >{deleting === doc.id ? 'Deleting…' : $t('Delete')}</button
+            >
           </div>{/if}
       </article>{:else}<p class="empty">{$t('No documents found.')}</p>{/each}
   </div>

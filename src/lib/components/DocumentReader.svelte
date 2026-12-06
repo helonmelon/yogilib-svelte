@@ -43,7 +43,8 @@
     historyOpen = $state(false),
     progress = $state<Progress>({ position: 0, version: 0 }),
     conflict = $state<Progress | null>(null);
-  let confirmDelete = $state(false), deleting = $state(false);
+  let confirmDelete = $state(false),
+    deleting = $state(false);
   let matches: Range[] = [];
   function status(e: unknown) {
     message = e instanceof Error ? e.message : String(e);
@@ -438,15 +439,15 @@
             : 'en'}
       >
         {@html doc.body_html}
-</article>
-<ConfirmDialog
-  open={confirmDelete}
-  title="Delete document?"
-  message="This document will be permanently deleted. This cannot be undone."
-  busy={deleting}
-  onconfirm={confirmRemove}
-  oncancel={() => (confirmDelete = false)}
-/>
+      </article>
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete document?"
+        message="This document will be permanently deleted. This cannot be undone."
+        busy={deleting}
+        onconfirm={confirmRemove}
+        oncancel={() => (confirmDelete = false)}
+      />
       {#if doc.file_path}<div class="original">
           {#if /\.(png|jpe?g|webp)$/i.test(doc.file_path)}<img
               src={assetURL(doc.file_path)}
@@ -455,8 +456,7 @@
               type="application/pdf"
               data={assetURL(doc.file_path)}
               aria-label="Original document"
-              ><a href={assetURL(doc.file_path)}
-                >{$t('View original')}</a
+              ><a href={assetURL(doc.file_path)}>{$t('View original')}</a
               ></object
             >{/if}
         </div>{/if}

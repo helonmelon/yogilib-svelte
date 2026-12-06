@@ -183,7 +183,8 @@ export async function handleAPI(event: RequestEvent) {
         },
         {
           headers: {
-            'Content-Disposition': 'attachment; filename="yogilib-my-data.json"',
+            'Content-Disposition':
+              'attachment; filename="yogilib-my-data.json"',
           },
         },
       );

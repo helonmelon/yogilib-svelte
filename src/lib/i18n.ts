@@ -132,7 +132,8 @@ const added: Record<string, string> = {
   'Journal entry not found': 'अभिलेख-प्रविष्टि भेटिएन',
   'This document already exists.': 'यो कागजात पहिले नै छ।',
   Welcome: 'स्वागत छ',
-  'A library kept for the next generation': 'आउने पुस्ताका लागि जोगाइएको पुस्तकालय',
+  'A library kept for the next generation':
+    'आउने पुस्ताका लागि जोगाइएको पुस्तकालय',
   "Yogi Naraharinath's works and Nepal's historical record, preserved as they were written.":
     'योगी नरहरिनाथका कृति र नेपालको ऐतिहासिक अभिलेख, जसरी लेखिएका थिए त्यसरी नै सुरक्षित।',
   'Find titles and passages in English or Nepali.':

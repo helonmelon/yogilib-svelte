@@ -416,10 +416,20 @@ main {
   color: var(--muted);
 }
 .login-divider::before,
-.login-divider::after { content: ''; height: 1px; flex: 1; background: var(--line); }
-.login-divider span { font-size: 0.85rem; }
+.login-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.login-divider span {
+  font-size: 0.85rem;
+}
 .contributor-login,
-.back-login { display: block; text-align: center; }
+.back-login {
+  display: block;
+  text-align: center;
+}
 .demo-options {
   border-top: 1px solid var(--line);
   padding-top: 1.2rem;
@@ -1086,8 +1096,15 @@ footer a {
   border: 1px solid var(--line, #d8c7a8);
   box-shadow: 0 1rem 3rem rgb(48 27 17 / 25%);
 }
-.modal-card h2 { margin-top: 0; }
-.modal-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.5rem; }
+.modal-card h2 {
+  margin-top: 0;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
 
 ::highlight(yogilib-notes) {
   background: #f6df96;

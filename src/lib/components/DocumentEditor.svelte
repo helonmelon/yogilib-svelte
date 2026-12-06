@@ -38,7 +38,10 @@
     ),
     wordCount = $derived(
       form.body_html.replace(/<[^>]*>/g, ' ').trim()
-        ? form.body_html.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length
+        ? form.body_html
+            .replace(/<[^>]*>/g, ' ')
+            .trim()
+            .split(/\s+/).length
         : 0,
     ),
     busy = $state(false),
@@ -280,21 +283,26 @@
             rows="18"
             spellcheck="false"></textarea></label
         >{/if}{#if !ready && !source}<p>{$t('Loading…')}</p>{/if}
-      <div class="editor-count">{wordCount} {wordCount === 1 ? 'word' : 'words'}</div>
+      <div class="editor-count">
+        {wordCount}
+        {wordCount === 1 ? 'word' : 'words'}
+      </div>
     </div>
     {#if converterChoice}<div class="card converter">
-      <h2>{$t('Script converter')}</h2>
-      <div class="field-grid">
-        <label
-          >{$t('Input')}<textarea bind:value={conversion} rows="5"
-          ></textarea></label
-        ><label
-          >{$t('Unicode')}<textarea value={converted} readonly rows="5"
-          ></textarea></label
+        <h2>{$t('Script converter')}</h2>
+        <div class="field-grid">
+          <label
+            >{$t('Input')}<textarea bind:value={conversion} rows="5"
+            ></textarea></label
+          ><label
+            >{$t('Unicode')}<textarea value={converted} readonly rows="5"
+            ></textarea></label
+          >
+        </div>
+        <button type="button" onclick={insert}
+          >{$t('Insert into editor')}</button
         >
-      </div>
-      <button type="button" onclick={insert}>{$t('Insert into editor')}</button>
-    </div>{/if}
+      </div>{/if}
     {#if !doc}<div class="card">
         <label
           >{$t('Original file')}<input

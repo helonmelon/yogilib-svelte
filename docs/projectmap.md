@@ -43,8 +43,9 @@ src/
 │  │  ├─ api.ts            fetch wrapper (uses VITE_API_URL on mobile)
 │  │  └─ offline.ts        notes/progress outbox, offline storage
 │  ├─ components/          ArchiveList, DocumentReader, DocumentEditor, ConfirmDialog,
-│  │                       Welcome, JournalPanel, ReadingCompanion, AIAnswer
+│  │                       Welcome, JournalPanel, ReadingCompanion, AIAnswer, OcrPanel
 │  ├─ converters/          Preeti → Unicode, ITRANS → Unicode
+│  ├─ ocr/                 sanoOCR port: image ops, reading order, decoding, browser runner
 │  ├─ i18n.ts + ui-translations.json   English/Nepali interface text
 │  ├─ content/             treaty.json (dev sample) + retired page content
 │  └─ types.ts

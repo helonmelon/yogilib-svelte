@@ -27,6 +27,7 @@ Preserve the compact saffron, temple-brown and cream visual language. Translate 
 | `src/lib/components/DocumentEditor.svelte` | Lazy-loaded Quill, source editing and conversion                   |
 | `src/lib/content/`                         | Development sample document and retired page content               |
 | `src/lib/converters/`                      | Preeti and ITRANS converters                                       |
+| `src/lib/ocr/`, `OcrPanel.svelte`          | On-device sanoOCR for the upload page                              |
 | `src/offline/`                             | Small standalone browser cold-start offline reader                 |
 | `migrations/NNN-*.sql`                     | Additive schema: 001 platform, 002 journal, 003 contributions      |
 | `android/`, `ios/`                         | Native Capacitor project scaffolds                                 |
@@ -70,4 +71,14 @@ Server permissions apply to all mutations regardless of UI controls. Password ve
 
 Archive HTML is stored without translation and sanitized for rendering. Inline executable markup is stripped; this can change the presentation of stored HTML and must be reviewed on a real archive copy. Originals are limited to PDF/PNG/JPEG/WebP with a 50 MB limit and signature checks. File reads support ranges but currently buffer the full object in memory. High upload/download concurrency will require streaming and durable object-storage operations.
 
-Search combines PostgreSQL’s `simple` text configuration with substring matching. This supports Unicode search without claiming language-aware Nepali/Sanskrit stemming, OCR or semantic search. Login throttling is currently in process; multi-instance deployment needs a shared limiter. Document listing is paginated at 40 rows. No production performance or accessibility audit has been completed.
+Search combines PostgreSQL’s `simple` text configuration with substring matching. This supports Unicode search without claiming language-aware Nepali/Sanskrit stemming or semantic search; uploaded originals are not OCR-indexed. Login throttling is currently in process; multi-instance deployment needs a shared limiter. Document listing is paginated at 40 rows. No production performance or accessibility audit has been completed.
+
+## OCR on the upload page
+
+The upload page has a "Read text from an image" card. It runs [sanoOCR](https://huggingface.co/ampixa/sanoOCR) v0.2 by Ampixa Labs (0.87M parameters, Nepali and English, printed or handwritten) entirely in the browser with `onnxruntime-web` (WebAssembly). Images are not uploaded for this step; the uploader edits the result and inserts it into the editor. Nothing is saved until the normal upload.
+
+- `src/lib/ocr/` is a TypeScript port of the model's `ocr.py` pipeline: line detector, XY-cut reading order, per-line straightening, line reader, confidence filter, greedy CTC and one digit script per number. Image operations reproduce OpenCV 5's `resize` (area and 8-bit linear) and `warpAffine`. On test pages it gives identical text and boxes to the reference program run with `--no-lm`.
+- The optional 7-gram language model (63–78 MB) and PDF handling are not ported. Only PNG, JPEG and WebP images are read. Pages larger than 16 megapixels are scaled down when decoded.
+- Model files (`meta.json`, `rec_fp32.onnx`, `det_fp32.onnx`, `det_hw_fp32.onnx`, about 4 MB) are fetched on first use from a pinned Hugging Face commit and checked against the model's published SHA-256 sums. The ORT runtime (76 KB script, 14.8 MB wasm, 3.8 MB gzipped) is served from `/_app/immutable/` and loaded only when OCR runs. Set `VITE_SANOOCR_MODEL_URL` (ending in `/`) to serve the model files from your own host instead.
+- The Hugging Face model card lists the licence as "other / internal" without terms. Model weights are not committed to this repository; confirm the licence with Ampixa Labs before a public launch.
+- Hind draws Devanagari digits (०–९) with Latin-shaped glyphs, so the OCR text box uses the editor's `system-ui` font stack to show which digit script was recognised.

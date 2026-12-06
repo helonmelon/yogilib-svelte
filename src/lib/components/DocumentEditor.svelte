@@ -7,6 +7,7 @@
   import { MAX_UPLOAD_MB } from '$lib/limits';
   import { preetiToUnicode } from '$lib/converters/preeti-unicode';
   import { itransToUnicode } from '$lib/converters/itrans-unicode';
+  import OcrPanel from './OcrPanel.svelte';
   import 'quill/dist/quill.snow.css';
   let { doc = null }: { doc?: ArchiveDocument | null } = $props();
   let form = $state<Record<string, string>>(
@@ -129,23 +130,29 @@
     if (source && editor) editor.clipboard.dangerouslyPasteHTML(form.body_html);
     source = !source;
   }
-  function insert() {
-    if (!converted) return;
+  function insertText(text: string) {
+    if (!text) return;
     if (editor && !source)
       editor.insertText(
         editor.getSelection()?.index ?? editor.getLength() - 1,
-        converted,
+        text,
       );
     else
-      form.body_html +=
-        '<p>' +
-        converted
-          .replaceAll('&', '&amp;')
-          .replaceAll('<', '&lt;')
-          .replaceAll('>', '&gt;') +
-        '</p>';
+      form.body_html += text
+        .split('\n')
+        .map(
+          (line) =>
+            '<p>' +
+            line
+              .replaceAll('&', '&amp;')
+              .replaceAll('<', '&lt;')
+              .replaceAll('>', '&gt;') +
+            '</p>',
+        )
+        .join('');
     dirty.set(true);
   }
+  const insert = () => insertText(converted);
   async function submit() {
     busy = true;
     error = '';
@@ -312,7 +319,8 @@
           /></label
         >
         <p class="muted">PDF, PNG, JPEG, WebP · {MAX_UPLOAD_MB} MB</p>
-      </div>{/if}{#if error}<p class="error" role="alert">{$t(error)}</p>{/if}
+      </div>
+      <OcrPanel original={file} oninsert={insertText} />{/if}{#if error}<p class="error" role="alert">{$t(error)}</p>{/if}
     <div class="form-actions">
       <a class="button" href={doc ? '/document/' + doc.id : '/'}
         >{$t('Cancel')}</a

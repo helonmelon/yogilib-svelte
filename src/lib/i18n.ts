@@ -188,6 +188,29 @@ const added: Record<string, string> = {
   'This payment method is not available': 'यो भुक्तानी विधि उपलब्ध छैन',
   'Enter a whole amount within the allowed range':
     'अनुमति भएको सीमाभित्र पूर्ण रकम लेख्नुहोस्',
+  'Read text from an image': 'तस्बिरबाट पाठ पढ्नुहोस्',
+  'Nepali and English, printed or handwritten. Runs on this device: the image is not sent anywhere for this step.':
+    'नेपाली र अङ्ग्रेजी, छापिएको वा हातले लेखिएको। यो काम यही उपकरणमा हुन्छ: यस चरणमा तस्बिर कतै पठाइँदैन।',
+  Image: 'तस्बिर',
+  'Kind of text': 'पाठको प्रकार',
+  Printed: 'छापिएको',
+  Handwritten: 'हस्तलिखित',
+  'Read text': 'पाठ पढ्नुहोस्',
+  'Reading…': 'पढ्दैछ…',
+  'Using the original file.': 'मूल फाइल प्रयोग हुँदैछ।',
+  'Choose a PNG, JPEG or WebP image, or use one as the original file.':
+    'PNG, JPEG वा WebP तस्बिर छान्नुहोस्, वा मूल फाइलका रूपमा राख्नुहोस्।',
+  'Preparing OCR model…': 'OCR मोडेल तयार हुँदैछ…',
+  'Reading lines…': 'पङ्क्तिहरू पढ्दैछ…',
+  'line read': 'पङ्क्ति पढियो',
+  'lines read': 'पङ्क्ति पढिए',
+  'No text found.': 'कुनै पाठ भेटिएन।',
+  'Recognized text': 'पहिचान गरिएको पाठ',
+  'sanoOCR v0.2 by Ampixa Labs is a research preview: check every line against the original. The first read downloads about 8 MB.':
+    'Ampixa Labs को sanoOCR v0.2 अनुसन्धान संस्करण हो: हरेक पङ्क्ति मूलसँग जाँच्नुहोस्। पहिलो पटक पढ्दा करिब ८ MB डाउनलोड हुन्छ।',
+  'OCR model download failed': 'OCR मोडेल डाउनलोड भएन',
+  'OCR model file failed its integrity check':
+    'OCR मोडेल फाइलको जाँच असफल भयो',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

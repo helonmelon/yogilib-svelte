@@ -209,8 +209,83 @@ const added: Record<string, string> = {
   'sanoOCR v0.2 by Ampixa Labs is a research preview: check every line against the original. The first read downloads about 8 MB.':
     'Ampixa Labs को sanoOCR v0.2 अनुसन्धान संस्करण हो: हरेक पङ्क्ति मूलसँग जाँच्नुहोस्। पहिलो पटक पढ्दा करिब ८ MB डाउनलोड हुन्छ।',
   'OCR model download failed': 'OCR मोडेल डाउनलोड भएन',
-  'OCR model file failed its integrity check':
-    'OCR मोडेल फाइलको जाँच असफल भयो',
+  'OCR model file failed its integrity check': 'OCR मोडेल फाइलको जाँच असफल भयो',
+  'min read': 'मिनेट पढाइ',
+  Details: 'विवरणहरू',
+  'Edit document': 'कागजात सम्पादन',
+  'Original source': 'मूल स्रोत',
+  Text: 'पाठ',
+  'Nepali typing': 'नेपाली टाइपिङ',
+  'Editor mode': 'सम्पादन मोड',
+  Optional: 'ऐच्छिक',
+  Remove: 'हटाउनुहोस्',
+  'No results for': 'यसको नतिजा भेटिएन:',
+  'Check the spelling, try fewer words, or search in Devanagari.':
+    'हिज्जे जाँच्नुहोस्, कम शब्द प्रयोग गर्नुहोस् वा देवनागरीमा खोज्नुहोस्।',
+  'Clear search': 'खोज हटाउनुहोस्',
+  'Search all categories': 'सबै वर्गमा खोज्नुहोस्',
+  'Nothing on this shelf yet': 'यो खण्डमा अहिलेसम्म केही छैन',
+  'No works have been added to this category yet.':
+    'यस वर्गमा अहिलेसम्म कुनै कृति थपिएको छैन।',
+  'Show all works': 'सबै कृति हेर्नुहोस्',
+  'Works added to the archive will appear here.':
+    'अभिलेखालयमा थपिएका कृतिहरू यहाँ देखिनेछन्।',
+  'Page not found': 'पृष्ठ भेटिएन',
+  'The page may have moved, or the link may be mistyped.':
+    'पृष्ठ सारिएको हुन सक्छ वा लिङ्क गलत टाइप भएको हुन सक्छ।',
+  'You don’t have access to this page': 'यो पृष्ठमा तपाईंको पहुँच छैन',
+  'Your account doesn’t have permission for this page.':
+    'तपाईंको खातालाई यो पृष्ठको अनुमति छैन।',
+  'Please sign in to continue': 'जारी राख्न लगइन गर्नुहोस्',
+  'This page is only available to signed-in contributors.':
+    'यो पृष्ठ लगइन गरेका योगदानकर्ताका लागि मात्र हो।',
+  'Something went wrong': 'केही गडबड भयो',
+  'Please try again in a moment.': 'केही बेरपछि फेरि प्रयास गर्नुहोस्।',
+  'Go back': 'पछाडि जानुहोस्',
+  'Search the archive': 'अभिलेखालयमा खोज्नुहोस्',
+  'Back to top': 'माथि जानुहोस्',
+  'Yogi Narharinath’s works and Nepal’s historical record, open to read.':
+    'योगी नरहरिनाथका कृति र नेपालको ऐतिहासिक अभिलेख, सबैलाई पढ्न खुला।',
+  'Search every title and passage in English or Devanagari.':
+    'हरेक शीर्षक र अंश अंग्रेजी वा देवनागरीमा खोज्नुहोस्।',
+  'Sign in to keep private notes and pick up where you left off.':
+    'निजी टिप्पणी राख्न र छाडेकै ठाउँबाट पढ्न लगइन गर्नुहोस्।',
+  Work: 'कृति',
+  'Theme: automatic': 'रङ: स्वचालित',
+  'Theme: light': 'रङ: उज्यालो',
+  'Theme: dark': 'रङ: अँध्यारो',
+  'Sign in to Yogilib': 'योगीलिबमा लगइन गर्नुहोस्',
+  'Contributor login': 'योगदानकर्ता लगइन',
+  'Continue with Google': 'Google मार्फत जारी राख्नुहोस्',
+  'Google sign-in is not available yet.': 'Google लगइन अहिले उपलब्ध छैन।',
+  or: 'वा',
+  'Sign in with email and password': 'इमेल र पासवर्डले लगइन गर्नुहोस्',
+  'Reading the archive is open to everyone. Sign in to keep notes and sync your place.':
+    'अभिलेखालय सबैका लागि खुला छ। टिप्पणी राख्न र पढेको स्थान समक्रमण गर्न लगइन गर्नुहोस्।',
+  'Other sign-in options': 'अन्य लगइन विकल्प',
+  'For archive contributors and administrators.':
+    'अभिलेखालयका योगदानकर्ता र प्रशासकहरूका लागि।',
+  'Show password': 'पासवर्ड देखाउनुहोस्',
+  'Hide password': 'पासवर्ड लुकाउनुहोस्',
+  'Try the app with sample data — no password needed.':
+    'नमुना सामग्रीसँग प्रयोग गरेर हेर्नुहोस् — पासवर्ड चाहिँदैन।',
+  'Read and keep notes': 'पढ्नुहोस् र टिप्पणी राख्नुहोस्',
+  'Add and edit documents': 'कागजात थप्नुहोस् र सम्पादन गर्नुहोस्',
+  'Manage the whole archive': 'सम्पूर्ण अभिलेखालय व्यवस्थापन गर्नुहोस्',
+  'Keep private notes and highlights':
+    'निजी टिप्पणी र चिन्ह लगाइएका अंश राख्नुहोस्',
+  'Pick up reading where you left off, on any device':
+    'जुनसुकै उपकरणमा छाडेकै ठाउँबाट पढ्नुहोस्',
+  'Contributors can add and edit documents':
+    'योगदानकर्ताले कागजात थप्न र सम्पादन गर्न सक्छन्',
+  'Drop the scan or PDF here': 'स्क्यान वा PDF यहाँ छोड्नुहोस्',
+  'or browse': 'वा छान्नुहोस्',
+  'Saving…': 'सुरक्षित हुँदैछ…',
+  word: 'शब्द',
+  words: 'शब्द',
+  'Choose a PDF, PNG, JPEG or WebP file.':
+    'PDF, PNG, JPEG वा WebP फाइल छान्नुहोस्।',
+  'The file is larger than 50 MB.': 'फाइल ५० MB भन्दा ठूलो छ।',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

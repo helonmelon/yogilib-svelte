@@ -31,7 +31,7 @@
     busy = $state(false),
     size = $state(21),
     spacing = $state(1.9),
-    width = $state('100%'),
+    width = $state('800px'),
     split = $state(false),
     query = $state(''),
     found = $state(0),
@@ -45,6 +45,44 @@
     conflict = $state<Progress | null>(null);
   let confirmDelete = $state(false),
     deleting = $state(false);
+  // Closed in server HTML so phones don't start with a long contents list;
+  // opened on wider screens after mount, where it sits in a sidebar.
+  let tocOpen = $state(false),
+    currentId = $state('');
+  // Tablets and phones get the reading tools as a sheet behind a floating
+  // button (matches the 1050px breakpoint in app.css).
+  let toolsOpen = $state(false),
+    sheet = $state<HTMLElement>(),
+    fab = $state<HTMLButtonElement>();
+  const sheetMode = () => matchMedia('(max-width: 1050px)').matches;
+  function openTools() {
+    toolsOpen = true;
+    tick().then(() =>
+      sheet?.querySelector<HTMLElement>('.sheet-close')?.focus(),
+    );
+  }
+  function closeTools() {
+    if (!toolsOpen) return;
+    toolsOpen = false;
+    fab?.focus({ preventScroll: true });
+  }
+  function clearFind() {
+    query = '';
+    find();
+  }
+  const readingMinutes = $derived(
+    Math.max(
+      1,
+      Math.round(
+        (doc.body_text || '').split(/\s+/).filter(Boolean).length / 200,
+      ),
+    ),
+  );
+  const widths = [
+    { value: '640px', label: 'Narrow' },
+    { value: '800px', label: 'Comfortable' },
+    { value: '100%', label: 'Wide' },
+  ];
   let matches: Range[] = [];
   function status(e: unknown) {
     message = e instanceof Error ? e.message : String(e);
@@ -323,8 +361,21 @@
       );
       size = Number(prefs.size) || 21;
       spacing = Number(prefs.spacing) || 1.9;
-      width = prefs.width || '100%';
+      width = prefs.width || '800px';
     } catch {}
+    tocOpen = matchMedia('(min-width: 701px)').matches;
+    const spy = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries)
+          if (e.isIntersecting) currentId = (e.target as HTMLElement).id;
+      },
+      { rootMargin: '-15% 0px -75% 0px' },
+    );
+    tick().then(() =>
+      body
+        ?.querySelectorAll('h1[id],h2[id],h3[id],h4[id]')
+        .forEach((h) => spy.observe(h)),
+    );
     refreshNotes();
     if (user)
       cachedProgress(user.id, doc.id)
@@ -353,6 +404,7 @@
     document.addEventListener('selectionchange', selection);
     return () => {
       alive = false;
+      spy.disconnect();
       document.removeEventListener('selectionchange', selection);
       const css = CSS as any;
       for (const key of ['yogilib-search', 'yogilib-active', 'yogilib-notes'])
@@ -367,19 +419,35 @@
     content={doc.description}
   /></svelte:head
 >
-<div class="reader-grid">
+<svelte:window
+  onkeydown={(e) => {
+    if (e.key === 'Escape' && toolsOpen) closeTools();
+  }}
+/>
+<div class="reader-grid" style={`--measure:${width}`}>
+  <a class="back-link" href="/"
+    ><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
+      ><path d="M19 12H5m6-6-6 6 6 6" /></svg
+    >{$t('Archive')}</a
+  >
   <aside class="contents">
-    <details open>
+    <details bind:open={tocOpen}>
       <summary>{$t('Table of contents')}</summary>
-      <nav>
+      <nav aria-label={$t('Table of contents')}>
         {#each toc as h}<a
             class:sub={h.level === 'H3' || h.level === 'H4'}
-            href={'#' + h.id}>{h.text}</a
+            class:current={h.id === currentId}
+            aria-current={h.id === currentId ? 'location' : undefined}
+            href={'#' + h.id}
+            onclick={() => {
+              if (!matchMedia('(min-width: 701px)').matches) tocOpen = false;
+            }}>{h.text}</a
           >{/each}
       </nav>
     </details>
   </aside>
   <section class="reader-main">
+    <div class="reading-progress" aria-hidden="true"></div>
     <div class="reader-meta">
       <span class="tag">{$t(doc.category)}</span><span
         >{doc.lang} · {doc.script}</span
@@ -397,13 +465,13 @@
     <h1 class="document-title">{doc.title_np || doc.title}</h1>
     {#if doc.title_np}<p class="document-subtitle">{doc.title}</p>{/if}
     <p class="byline">
-      {doc.orig_author_np || doc.orig_author}
-      {doc.orig_year
-        ? '· ' +
-          [doc.orig_year, doc.orig_month, doc.orig_day]
+      {#if doc.orig_author_np || doc.orig_author}<span
+          >{doc.orig_author_np || doc.orig_author}</span
+        >{/if}{#if doc.orig_year}<span
+          >{[doc.orig_year, doc.orig_month, doc.orig_day]
             .filter(Boolean)
-            .join('-')
-        : ''}
+            .join('-')}</span
+        >{/if}<span>{readingMinutes} {$t('min read')}</span>
     </p>
     <p class="description">{doc.description}</p>
     <div class="download-bar">
@@ -508,27 +576,58 @@
             </p>{/each}{/if}
       </section>{/if}
   </section>
-  <aside class="reader-tools">
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape and the close button cover keyboard users) -->
+  {#if toolsOpen}<div
+      class="tools-backdrop"
+      aria-hidden="true"
+      onclick={closeTools}
+    ></div>{/if}
+  <aside
+    id="reader-tools"
+    class="reader-tools"
+    class:open={toolsOpen}
+    aria-label={$t('Reading tools')}
+    bind:this={sheet}
+  >
+    <div class="sheet-head">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <strong>{$t('Reading tools')}</strong>
+      <button
+        type="button"
+        class="icon-button sheet-close"
+        aria-label={$t('Close')}
+        onclick={closeTools}
+        ><svg viewBox="0 0 24 24" aria-hidden="true"
+          ><path d="M6 6l12 12M18 6 6 18" /></svg
+        ></button
+      >
+    </div>
     <form
       onsubmit={(e) => {
         e.preventDefault();
         find();
+        // In sheet mode, step aside so the first match is visible; the
+        // floating find bar keeps next/previous within reach.
+        if (found && sheetMode()) closeTools();
       }}
     >
-      <label
-        >{$t('Find in document')}<input
+      <label for="find-in-document">{$t('Find in document')}</label>
+      <div class="find-row">
+        <input
+          id="find-in-document"
           type="search"
           bind:value={query}
           maxlength="200"
-        /></label
-      >
-      <div class="tool-buttons">
-        <button>{$t('Find')}</button><button
+        /><button class="sr-only">{$t('Find')}</button><button
           type="button"
+          class="icon-button"
           aria-label="Previous match"
           onclick={() => focus(-1)}>↑</button
-        ><button type="button" aria-label="Next match" onclick={() => focus(1)}
-          >↓</button
+        ><button
+          type="button"
+          class="icon-button"
+          aria-label="Next match"
+          onclick={() => focus(1)}>↓</button
         >
       </div>
       <output aria-live="polite"
@@ -537,32 +636,84 @@
     </form>
     <h2>{$t('Reading tools')}</h2>
     <label
-      >{$t('Font size')}<input
+      ><span class="tool-label">{$t('Font size')}<output>{size}px</output></span
+      ><input
         type="range"
         min="16"
         max="36"
+        style={`--fill:${((size - 16) / 20) * 100}%`}
         bind:value={size}
         oninput={remember}
       /></label
     ><label
-      >{$t('Line spacing')}<input
+      ><span class="tool-label"
+        >{$t('Line spacing')}<output>{Number(spacing).toFixed(1)}</output></span
+      ><input
         type="range"
         min="1.4"
         max="2.6"
         step="0.1"
+        style={`--fill:${((spacing - 1.4) / 1.2) * 100}%`}
         bind:value={spacing}
         oninput={remember}
       /></label
-    ><label
-      >{$t('Page width')}<select bind:value={width} onchange={remember}
-        ><option value="640px">{$t('Narrow')}</option><option value="800px"
-          >{$t('Comfortable')}</option
-        ><option value="100%">{$t('Wide')}</option></select
-      ></label
-    >{#if doc.file_path}<button
+    >
+    <div class="tool-group" role="group" aria-labelledby="page-width-label">
+      <span class="tool-label" id="page-width-label">{$t('Page width')}</span>
+      <div class="segmented">
+        {#each widths as w}<button
+            type="button"
+            aria-pressed={width === w.value}
+            onclick={() => {
+              width = w.value;
+              remember();
+            }}>{$t(w.label)}</button
+          >{/each}
+      </div>
+    </div>
+    {#if doc.file_path}<button
         aria-pressed={split}
         onclick={() => (split = !split)}
         >{$t('Original + transcription')}</button
       >{/if}
   </aside>
+  <div class="reader-fab" class:hidden={toolsOpen}>
+    {#if found}<div
+        class="find-pill"
+        role="group"
+        aria-label={$t('Find in document')}
+      >
+        <button
+          type="button"
+          aria-label="Previous match"
+          onclick={() => focus(-1)}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="m6 15 6-6 6 6" /></svg
+          ></button
+        ><output aria-live="polite">{active + 1} / {found}</output><button
+          type="button"
+          aria-label="Next match"
+          onclick={() => focus(1)}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="m6 9 6 6 6-6" /></svg
+          ></button
+        ><button
+          type="button"
+          aria-label={$t('Clear search')}
+          onclick={clearFind}
+          ><svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M6 6l12 12M18 6 6 18" /></svg
+          ></button
+        >
+      </div>{/if}
+    <button
+      type="button"
+      class="tools-fab"
+      aria-label={$t('Reading tools')}
+      aria-controls="reader-tools"
+      aria-expanded={toolsOpen}
+      bind:this={fab}
+      onclick={openTools}><span aria-hidden="true">Aa</span></button
+    >
+  </div>
 </div>

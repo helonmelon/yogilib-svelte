@@ -26,18 +26,15 @@
   }
 </script>
 
-<div class="dashboard-tools">
-  <div class="section-heading dashboard-actions">
-    <div>
-      {#if error}<p class="error" role="alert">{error}</p>{/if}
-    </div>
+{#if error}<p class="error dashboard-error" role="alert">{error}</p>{/if}
+<ArchiveList {data} admin>
+  {#snippet actions()}
     <button class="danger" disabled={busy} onclick={deleteAll}>
       {busy ? 'Deleting…' : 'Delete all documents'}
     </button>
-  </div>
-  <JournalPanel />
-</div>
-<ArchiveList {data} admin />
+  {/snippet}
+</ArchiveList>
+<div class="dashboard-tools"><JournalPanel /></div>
 <ConfirmDialog
   open={confirmAll}
   title="Delete all documents?"

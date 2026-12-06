@@ -4,8 +4,19 @@
   import { api } from '$lib/client/api';
   import { categories } from '$lib/types';
   import ConfirmDialog from './ConfirmDialog.svelte';
+  import EmptyState from './EmptyState.svelte';
   import Welcome from './Welcome.svelte';
-  let { data, admin = false } = $props();
+  import type { Snippet } from 'svelte';
+  let {
+    data,
+    admin = false,
+    actions,
+  }: { data: any; admin?: boolean; actions?: Snippet } = $props();
+  const allCategory = categories[0];
+  const filtered = $derived(data.category && data.category !== allCategory);
+  // The public landing view gets an introduction; search results and the
+  // dashboard stay compact so results sit at the top.
+  const hero = $derived(!admin && !data.query && !data.offset);
   let deleting = $state<string | null>(null);
   let pendingDelete = $state<string | null>(null);
   async function deleteDocument(id: string) {
@@ -25,29 +36,86 @@
   }
 </script>
 
-<section class="archive">
-  {#if !admin}<Welcome />{/if}
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">YOGILIB / COLLECTION</span>
-      <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
-    </div>
-    <span class="count">{data.total} {$t('Works')}</span>
-  </div>
-  <form class="search" method="GET">
-    <label class="sr-only" for="query">{$t('Search')}</label><input
+{#snippet search()}
+  <form class="search" method="GET" role="search">
+    <label class="sr-only" for="query">{$t('Search')}</label><svg
+      class="search-icon"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      ><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg
+    ><input
       id="query"
       name="q"
       type="search"
       value={data.query}
       placeholder="Search titles, passages · शीर्षक, अंश"
     /><input type="hidden" name="cat" value={data.category} /><button
-      class="primary">{$t('Search')}</button
+      class="primary search-submit"
+      ><svg
+        class="search-submit-icon"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+      ><span class="search-submit-label">{$t('Search')}</span></button
     >
   </form>
+{/snippet}
+<section class="archive" class:has-hero={hero}>
+  {#if !admin}<Welcome />{/if}
+  {#if hero}<header class="home-hero">
+      <div class="hero-text">
+        <p class="hero-kicker" lang="ne">
+          योगी नरहरिनाथको स्मृतिमा<span>१९७१–२०५९</span>
+        </p>
+        <h1>
+          {$t(
+            'Yogi Narharinath’s works and Nepal’s historical record, open to read.',
+          )}
+        </h1>
+        <p class="hero-lede">
+          {$t('Search every title and passage in English or Devanagari.')}
+          {#if !data.session?.user}{$t(
+              'Sign in to keep private notes and pick up where you left off.',
+            )}{/if}
+        </p>
+        {@render search()}
+      </div>
+      <figure class="hero-portrait">
+        <img
+          src="/static/imgs/yogiji.jpeg"
+          alt="Yogi Narharinath"
+          width="471"
+          height="483"
+        />
+      </figure>
+    </header>
+    <div class="section-heading list-heading">
+      <h2>{$t('Archive')}</h2>
+      <div class="heading-side">
+        <span class="count"
+          >{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span
+        >
+      </div>
+    </div>{:else}<div class="section-heading">
+      <div>
+        <span class="eyebrow">YOGILIB / COLLECTION</span>
+        <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
+      </div>
+      <div class="heading-side">
+        <span class="count"
+          >{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span
+        >
+        {@render actions?.()}
+      </div>
+    </div>
+    {@render search()}{/if}
   <nav class="categories" aria-label="Categories">
     {#each categories as cat}<a
         class:chosen={cat === data.category}
+        aria-current={cat === data.category ? 'true' : undefined}
         href={`?cat=${encodeURIComponent(cat)}&q=${encodeURIComponent(data.query || '')}`}
         >{$t(cat)}</a
       >{/each}
@@ -76,7 +144,36 @@
               >{deleting === doc.id ? 'Deleting…' : $t('Delete')}</button
             >
           </div>{/if}
-      </article>{:else}<p class="empty">{$t('No documents found.')}</p>{/each}
+      </article>{:else}{#if data.query}<EmptyState
+          icon="search"
+          title={`${$t('No results for')} “${data.query}”`}
+          >{$t(
+            'Check the spelling, try fewer words, or search in Devanagari.',
+          )}{#snippet actions()}<a
+              class="button"
+              href={`?cat=${encodeURIComponent(data.category || allCategory)}`}
+              >{$t('Clear search')}</a
+            >{#if filtered}<a
+                class="button primary"
+                href={`?q=${encodeURIComponent(data.query)}`}
+                >{$t('Search all categories')}</a
+              >{/if}{/snippet}</EmptyState
+        >{:else if filtered}<EmptyState
+          icon="shelf"
+          title={$t('Nothing on this shelf yet')}
+          >{$t(
+            'No works have been added to this category yet.',
+          )}{#snippet actions()}<a class="button primary" href="?"
+              >{$t('Show all works')}</a
+            >{/snippet}</EmptyState
+        >{:else}<EmptyState icon="shelf" title={$t('No documents found.')}
+          >{$t(
+            'Works added to the archive will appear here.',
+          )}{#snippet actions()}{#if admin}<a
+                class="button primary"
+                href="/upload">{$t('Upload document')}</a
+              >{/if}{/snippet}</EmptyState
+        >{/if}{/each}
   </div>
   <div class="pager">
     {#if data.offset > 0}<a

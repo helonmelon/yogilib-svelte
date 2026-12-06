@@ -1,6 +1,7 @@
 import sanitize from 'sanitize-html';
 import { createHash } from 'node:crypto';
 import type { DB } from './db';
+import { appendEvent } from './ledger';
 import type { ArchiveDocument, User } from '../types';
 import { categories, canDelete } from '../types';
 export class Failure extends Error {
@@ -166,7 +167,9 @@ export async function saveDocument(
         `UPDATE documents SET ${fields.map((k, i) => `${k}=$${i + 1}`).join(',')} WHERE id=$${fields.length + 1}`,
         [...fields.map((k) => d[k]), id],
       );
-      return documentRow(await getDocument(tx, id));
+      const saved = await getDocument(tx, id);
+      await appendEvent(tx, 'edit', saved, user.id, db);
+      return documentRow(saved);
     }
     const keys = [...fields, 'uploaded_by', 'created_at', 'file_path'];
     const values = [
@@ -179,14 +182,18 @@ export async function saveDocument(
       `INSERT INTO documents(${keys.join(',')}) VALUES(${keys.map((_, i) => '$' + (i + 1)).join(',')}) RETURNING *`,
       values,
     );
+    await appendEvent(tx, 'create', r.rows[0], user.id, db);
     return documentRow(r.rows[0]);
   });
 }
 export async function deleteDocument(db: DB, id: string, user: User) {
   return db.transaction(async (tx) => {
-    const d = documentRow(await getDocument(tx, id, true));
+    const row = await getDocument(tx, id, true);
+    const d = documentRow(row);
     if (!canDelete(user, d))
       throw new Failure(403, 'You can only delete documents you uploaded.');
+    // The delete event keeps a tombstone copy, so the capsule never forgets.
+    await appendEvent(tx, 'delete', row, user.id, db);
     for (const table of [
       'document_notes',
       'document_revisions',
@@ -201,8 +208,10 @@ export async function deleteAllDocuments(db: DB, user: User) {
   if (user.role !== 'admin') throw new Failure(403, 'Forbidden');
   return db.transaction(async (tx) => {
     const documents = await tx.query<{ file_path: string }>(
-      'SELECT file_path FROM documents',
+      'SELECT * FROM documents ORDER BY id',
     );
+    for (const row of documents.rows)
+      await appendEvent(tx, 'delete', row, user.id, db);
     for (const table of [
       'document_notes',
       'document_revisions',
@@ -221,6 +230,7 @@ export async function restoreDocument(
   id: string,
   revision: string,
   expected: string,
+  user?: User,
 ) {
   return db.transaction(async (tx) => {
     const current = await getDocument(tx, id, true);
@@ -240,6 +250,8 @@ export async function restoreDocument(
       `UPDATE documents SET ${fields.map((k, i) => `${k}=$${i + 1}`).join(',')} WHERE id=$${fields.length + 1}`,
       [...fields.map((k) => d[k] ?? ''), id],
     );
-    return documentRow(await getDocument(tx, id));
+    const restored = await getDocument(tx, id);
+    await appendEvent(tx, 'restore', restored, user?.id ?? null, db);
+    return documentRow(restored);
   });
 }

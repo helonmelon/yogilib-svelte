@@ -15,6 +15,7 @@ Updated 2026-11-13. A one-page guide to where things live, how a request flows, 
 | `/contributor-login` | `src/routes/contributor-login/`            | Email/password sign-in; demo buttons in PGlite mode       |
 | `/static/docs/:name` | `src/routes/static/docs/[name]/+server.ts` | Legacy original-file URLs (read only)                     |
 | `/api/*`             | `src/routes/api/[...path]/+server.ts`      | JSON API used by the website and the mobile app           |
+| `/api/ledger/*`      | `src/lib/server/ledger.ts`                 | Admins: event log, verify, adopt, capsule export          |
 
 Shared shell: `src/routes/+layout.svelte` (header, language switch, nav, sync button, footer) and `+error.svelte`.
 
@@ -30,6 +31,7 @@ src/
 │  │  ├─ archive.ts        search, sanitising, edits, revisions, deletion
 │  │  ├─ auth.ts           bcrypt passwords, hashed sessions
 │  │  ├─ db.ts             PostgreSQL / PGlite connection, dev seeding
+│  │  ├─ ledger.ts         hash-chained event log, verify/replay, capsule export
 │  │  └─ storage.ts        upload validation, local disk or S3
 │  ├─ client/
 │  │  ├─ api.ts            fetch wrapper (uses VITE_API_URL on mobile)
@@ -47,12 +49,13 @@ Other top-level pieces:
 | Path                          | Purpose                                                                                 |
 | ----------------------------- | --------------------------------------------------------------------------------------- |
 | `migrations/001-platform.sql` | Additive schema for external PostgreSQL; run only via `npm run db:migrate` after review |
+| `migrations/002-ledger.sql`   | Additive `archive_events` ledger table; same review rule                                |
 | `scripts/`                    | `migrate.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`                     |
 | `tests/`                      | Vitest: `platform.test.ts` (server workflows), `offline.test.ts` (queue)                |
 | `static/static/`              | Fonts, images, legacy CSS/JS                                                            |
 | `android/`, `ios/`            | Capacitor native projects (`capacitor.config.ts`)                                       |
 | `Dockerfile`, `.env.example`  | Server container and configuration template                                             |
-| `docs/`                       | `architecture.md`, `migration.md`, `verification.md`, `hosting.md`, this map            |
+| `docs/`                       | `vision.md` (direction), `architecture.md`, `migration.md`, `verification.md`, `hosting.md`, this map |
 
 ## 3. How a request flows
 

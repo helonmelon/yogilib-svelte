@@ -12,6 +12,7 @@ import {
   deleteAllDocuments,
   restoreDocument,
 } from './archive';
+import { listEvents, verifyLedger, adoptUnlogged, exportCapsule } from './ledger';
 import { saveMedia, removeMedia, mediaResponse } from './storage';
 import type { User } from '../types';
 async function input(request: Request) {
@@ -119,6 +120,27 @@ export async function handleAPI(event: RequestEvent) {
       await revokeSession(db, cookies.get('yogilib-session'));
       cookies.delete('yogilib-session', { path: '/' });
       return json({ ok: true });
+    }
+    if (path[0] === 'ledger') {
+      const admin = requireUser('admin');
+      if (!path[1] && method === 'GET') {
+        const after = Number(url.searchParams.get('after') || 0);
+        if (!Number.isSafeInteger(after) || after < 0)
+          throw new Failure(400, 'Invalid page');
+        return json(await listEvents(db, after));
+      }
+      if (path[1] === 'verify' && method === 'GET')
+        return json(await verifyLedger(db));
+      if (path[1] === 'adopt' && method === 'POST')
+        return json(await adoptUnlogged(db, admin.id));
+      if (path[1] === 'export' && method === 'GET')
+        return json(await exportCapsule(db), {
+          headers: {
+            'Content-Disposition': `attachment; filename="yogilib-capsule-${new Date().toISOString().slice(0, 10)}.json"`,
+            'Cache-Control': 'no-store',
+          },
+        });
+      throw new Failure(405, 'Method not allowed');
     }
     if (path[0] !== 'documents') throw new Failure(404, 'Not found');
     const id = path[1];
@@ -263,7 +285,9 @@ export async function handleAPI(event: RequestEvent) {
       }
       if (method === 'POST' && /^\d+$/.test(path[3] || '')) {
         const b = await input(request);
-        return json(await restoreDocument(db, id, path[3], String(b.version)));
+        return json(
+          await restoreDocument(db, id, path[3], String(b.version), user!),
+        );
       }
     }
     throw new Failure(405, 'Method not allowed');

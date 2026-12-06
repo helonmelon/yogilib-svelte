@@ -27,6 +27,7 @@ src/
 ├─ app.css                 the whole saffron/brown/cream design
 ├─ lib/
 │  ├─ server/              runs only on the Node server
+│  │  ├─ ai.ts             AI summaries, explanations, cited archive answers
 │  │  ├─ api.ts            every API endpoint + role checks
 │  │  ├─ archive.ts        search, sanitising, edits, revisions, deletion
 │  │  ├─ journal.ts        append-only hash-chained change log, recovery

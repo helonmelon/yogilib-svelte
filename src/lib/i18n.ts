@@ -134,7 +134,7 @@ const added: Record<string, string> = {
   Welcome: 'स्वागत छ',
   'A library kept for the next generation':
     'आउने पुस्ताका लागि जोगाइएको पुस्तकालय',
-  "Yogi Naraharinath's works and Nepal's historical record, preserved as they were written.":
+  "Yogi Narharinath's works and Nepal's historical record, preserved as they were written.":
     'योगी नरहरिनाथका कृति र नेपालको ऐतिहासिक अभिलेख, जसरी लेखिएका थिए त्यसरी नै सुरक्षित।',
   'Find titles and passages in English or Nepali.':
     'अङ्ग्रेजी वा नेपालीमा शीर्षक र अंशहरू खोज्नुहोस्।',

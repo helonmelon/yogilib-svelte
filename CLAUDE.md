@@ -1,4 +1,4 @@
-# Working on Yogilib 0.2
+# Working on Yogilib 0.5
 
 SvelteKit + TypeScript is the active runtime. Follow the current Svelte/Node implementation and documentation.
 

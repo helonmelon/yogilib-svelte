@@ -27,7 +27,7 @@
       <h2 id="welcome-title">{$t('A library kept for the next generation')}</h2>
       <p>
         {$t(
-          "Yogi Naraharinath's works and Nepal's historical record, preserved as they were written.",
+          "Yogi Narharinath's works and Nepal's historical record, preserved as they were written.",
         )}
       </p>
     </div>

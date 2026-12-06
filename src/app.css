@@ -980,6 +980,9 @@ footer a {
     margin: 2rem auto;
     padding: 0 1rem;
   }
+  .dashboard-tools {
+    padding: 0 1rem;
+  }
   .reader-grid {
     display: flex;
     flex-direction: column;
@@ -1111,6 +1114,11 @@ footer a {
   color: inherit;
 }
 /* Dashboard preservation panel */
+.dashboard-tools {
+  max-width: 1120px;
+  margin: 2rem auto -1.5rem;
+  padding: 0 2rem;
+}
 .journal-panel {
   border: 1px solid var(--line);
   border-radius: 6px;

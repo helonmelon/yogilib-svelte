@@ -40,6 +40,10 @@ try {
     '/login',
     '/contributor-login',
     '/document/1',
+    '/changes',
+    '/ask',
+    '/support',
+    '/healthz',
     '/offline/index.html',
     '/service-worker.js',
   ]) {
@@ -74,6 +78,7 @@ try {
     '/dashboard',
     '/upload',
     '/document/1/edit',
+    '/changes',
   ]) {
     const r = await fetch(base + path, { headers: { Cookie: cookie } });
     assert.equal(r.status, 200, path);

@@ -1,10 +1,10 @@
-# Yogilib 0.2 architecture
+# Yogilib 0.5 architecture
 
 ## Product decisions
 
 Use SvelteKit and TypeScript for one shared interface, with server rendering for the website and a static Capacitor client for Android/iOS. Keep PostgreSQL for the shared archive instead of migrating working relational data to another database. Keep original documents in object storage or a persistent directory. Keep offline device caches independent of the shared database.
 
-Preserve the compact saffron, temple-brown and cream visual language. Translate interface labels, not original archive material. Public document URLs remain `/document/:id`; the archive listing requires login. Admins edit and restore; uploaders upload and may delete their own contributions; viewers read and keep private notes.
+Preserve the compact saffron, temple-brown and cream visual language. Translate interface labels, not original archive material. The archive listing, search, `/document/:id` pages and `/changes` are public. Admins edit and restore; uploaders upload and may delete their own contributions; viewers read and keep private notes.
 
 ## Code map
 
@@ -15,26 +15,44 @@ Preserve the compact saffron, temple-brown and cream visual language. Translate 
 | `src/lib/server/api.ts`                    | Request validation and permission boundaries                       |
 | `src/lib/server/db.ts`                     | PostgreSQL/PGlite adapters and explicit migrations                 |
 | `src/lib/server/archive.ts`                | Search, sanitized rendering, revisions and document changes        |
-| `src/lib/server/journal.ts`                | Append-only, hash-chained journal of archive changes               |
-| `src/lib/server/pier.ts`                   | Portable, verifiable export of the public archive (`npm run pier`) |
+| `src/lib/server/journal.ts`                | Append-only, hash-chained journal: record, verify, replay, recover |
+| `src/lib/server/pier.ts`                   | Verifiable pier directory and capsule exports of the archive       |
+| `src/lib/server/ai.ts`                     | Optional AI reading aids through the Claude API (`docs/ai.md`)     |
+| `src/lib/server/payments.ts`               | Optional contributions: Stripe, eSewa, Khalti (`docs/payments.md`) |
+| `src/hooks.server.ts`                      | Origin checks, security headers, optional preview password         |
 | `src/lib/server/auth.ts`                   | Existing bcrypt passwords and revocable, hashed sessions           |
 | `src/lib/server/storage.ts`                | Validated originals, local/S3 storage and byte ranges              |
 | `src/lib/client/offline.ts`                | Local private-note cache and sync outbox                           |
 | `src/lib/components/DocumentReader.svelte` | Document tools, notes, history and progress                        |
 | `src/lib/components/DocumentEditor.svelte` | Lazy-loaded Quill, source editing and conversion                   |
-| `src/lib/content/`                         | Preserved informational and sample archive content                 |
+| `src/lib/content/`                         | Development sample document and retired page content               |
 | `src/lib/converters/`                      | Preeti and ITRANS converters                                       |
 | `src/offline/`                             | Small standalone browser cold-start offline reader                 |
-| `migrations/001-platform.sql`              | Additive shared database schema                                    |
+| `migrations/NNN-*.sql`                     | Additive schema: 001 platform, 002 journal, 003 contributions      |
 | `android/`, `ios/`                         | Native Capacitor project scaffolds                                 |
 
 ## Runtime and data flow
 
 The website runs on a Node server using SvelteKit’s Node adapter. Its server-side code accesses PostgreSQL and original storage. The mobile build uses SvelteKit’s static adapter with client-side routing; `VITE_API_URL` points it to the same JSON API. Database and S3 credentials stay on the server.
 
-PostgreSQL stores documents, users, private notes, revision snapshots, session hashes and reading positions. Migration `002-journal.sql` adds `archive_journal`: every create, edit, restore, delete and recovery is appended in the same transaction as the change, each entry hashing the previous one. Deletions keep the document's final text (not its original file or private notes), so an admin can recover it under its original ID. Until an external database has run migration 002, changes are simply not journaled. See `docs/vision.md` for the design philosophy behind this. Document column names and IDs are preserved. An additive migration adds nullable note idempotency keys, session storage, reading progress and a search index. External-database startup never runs this migration implicitly.
+PostgreSQL stores documents, users, private notes, revision snapshots, session hashes and reading positions. Document column names and IDs are preserved. Migration 001 adds nullable note idempotency keys, session storage, reading progress and a search index; 002 adds the archive journal; 003 adds contribution records. Migrations are additive, run in file-name order, and never run implicitly against an external database.
 
 The default development environment uses the WASM PostgreSQL engine PGlite, not a mocked JSON database. It is single-process development storage, not a substitute for a production PostgreSQL service. It seeds only the development archive.
+
+## Archive journal
+
+Every create, edit, restore, delete, recovery and adoption is appended to `archive_journal` in the same transaction as the change. Each entry stores a summary, the document's full resulting text and metadata, and a SHA-256 hash over the previous entry's hash and its own exact stored text, so rewriting history is detectable. This follows Urbit's event-log idea (see `vision.md`): the documents table should be reproducible by replaying the journal.
+
+- `/changes` lists recent changes publicly (titles and actions, never who made them). Admins can recover a deleted document under its original ID from its latest deletion entry; the original file is not restored.
+- `GET /api/journal/verify` (admin) recomputes the chain, then replays it and reports documents that match, were changed outside the journal, are missing without a deletion entry, or predate the journal. `POST /api/journal/adopt` records the last group once, after migration.
+- `GET /api/journal/export` (admin) downloads a capsule: documents, revisions and the journal, without accounts, sessions, notes or reading progress. `npm run pier -- export <dir>` writes the same plus every original, content-addressed. `npm run pier -- verify <dir|capsule.json>` checks either offline.
+- `GET /api/me/export` gives any signed-in reader their own notes and reading positions.
+- The dashboard "Preservation" panel exposes verify, adopt and the backup download.
+- Until an external database has run migration 002, changes still work and are simply not journaled.
+
+## Optional services
+
+AI reading aids (`docs/ai.md`) and contributions (`docs/payments.md`) stay hidden until their server-side keys are configured; no key reaches the browser or app. AI output is labelled and never written into documents. Payment completion is decided only from the provider's own confirmation against the stored amount; no card or wallet details are stored. A hosted preview can be put behind one shared password (`docs/hosting.md`).
 
 ## Offline behavior and conflict policy
 

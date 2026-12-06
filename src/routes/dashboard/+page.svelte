@@ -26,15 +26,17 @@
   }
 </script>
 
-<div class="section-heading dashboard-actions">
-  <div>
-    {#if error}<p class="error" role="alert">{error}</p>{/if}
+<div class="dashboard-tools">
+  <div class="section-heading dashboard-actions">
+    <div>
+      {#if error}<p class="error" role="alert">{error}</p>{/if}
+    </div>
+    <button class="danger" disabled={busy} onclick={deleteAll}>
+      {busy ? 'Deleting…' : 'Delete all documents'}
+    </button>
   </div>
-  <button class="danger" disabled={busy} onclick={deleteAll}>
-    {busy ? 'Deleting…' : 'Delete all documents'}
-  </button>
+  <JournalPanel />
 </div>
-<JournalPanel />
 <ArchiveList {data} admin />
 <ConfirmDialog
   open={confirmAll}

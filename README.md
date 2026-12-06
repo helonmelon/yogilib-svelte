@@ -1,4 +1,4 @@
-# Yogilib 0.2 — Svelte website and mobile app
+# Yogilib 0.5 — Svelte website and mobile app
 
 Yogilib preserves Yogi Narharinath’s works and Nepal’s historical material. It uses SvelteKit, TypeScript and a Node server. A Capacitor build packages the shared interface for Android and iOS. PostgreSQL is the shared database for users, documents, notes and revisions.
 
@@ -27,7 +27,7 @@ npm run build:mobile   # set MOBILE_VALIDATE_ONLY=1 when no backend URL is confi
 npm run test:smoke
 ```
 
-`test:smoke` starts a temporary production Node server with a disposable PGlite database, checks public pages (archive, search, login, documents, offline shell), confirms that protected pages redirect anonymous visitors to `/login`, checks admin pages, then stops it. It does not use `.env.local` or mutate a shared database. For a local production-mode demo after building:
+`test:smoke` starts a temporary production Node server with a disposable PGlite database, checks public pages (archive, search, login, documents, recent changes, ask, support, health check, offline shell), confirms that protected pages redirect anonymous visitors to `/login`, checks admin pages, then stops it. It does not use `.env.local` or mutate a shared database. For a local production-mode demo after building:
 
 ```sh
 # POSIX shell
@@ -48,7 +48,7 @@ The browser offline service worker is enabled in production builds on HTTPS or l
 
 See [migration and release guide](docs/migration.md) before connecting any existing archive. Neon/PostgreSQL is suitable for the shared users, archive metadata, notes, revisions and reading positions. PostgreSQL is a server dependency; the app does not download a server database.
 
-Use private environment configuration for `DATABASE_URL`. Normal external-database startup does **not** create schema or seed records. The additive SQL migration must be reviewed and run explicitly against a backed-up development copy first. Keep `YOGILIB_DATABASE` unset when using an external PostgreSQL server.
+Use private environment configuration for `DATABASE_URL`. Normal external-database startup does **not** create schema or seed records. The additive SQL migrations must be reviewed and run explicitly against a backed-up development copy first. Keep `YOGILIB_DATABASE` unset when using an external PostgreSQL server.
 
 Original PDFs/images are separate from the database. New uploads use a configured S3-compatible bucket or a persistent server directory. Existing `/static/docs/...` URLs can be served from the read-only `LEGACY_UPLOAD_DIR`.
 
@@ -80,10 +80,16 @@ Actual native compilation, physical-device testing, signing, app icons, store me
 - Deletion with in-app confirmation: uploaders delete their own documents, admins delete any document, and the admin dashboard can delete all documents.
 - English/Nepali interface; original Nepali/Sanskrit/English archive text is retained.
 - Queued private notes and reading-position sync with explicit conflict handling.
+- First-visit welcome panel explaining search, reading and signing in.
+- Archive journal: every change is recorded in a tamper-evident, hash-chained log with full snapshots. Public recent-changes page, recovery of deleted documents, and an admin Preservation panel that checks the archive against the journal and downloads a backup.
+- Backups that verify offline: `npm run pier -- export|verify` for a complete directory with originals, and dashboard capsule downloads. Readers can download their own notes and reading positions.
+- Optional AI reading aids (summaries, explanations, cited "Ask the archive") through the Claude API, off until `ANTHROPIC_API_KEY` is set. See [AI](docs/ai.md).
+- Optional reader contributions through Stripe, eSewa and Khalti, each hidden until its keys are set. See [payments](docs/payments.md).
+- Optional shared-password gate and `render.yaml` for a free private preview. See [hosting](docs/hosting.md).
 
 ## Removed or not implemented
 
 - The downloads page, informational pages (about, works, mission, similar, store) and the excerpts section have been removed from navigation and routing. Their source content is still in `src/lib/content/`, and the offline download code (`src/lib/client/offline.ts`, `src/offline/`) remains, but the reader no longer offers a download button.
-- Google sign-in, payments, self-registration and password reset are not implemented.
+- Google sign-in, self-registration and password reset are not implemented. Payments cover Stripe, eSewa and Khalti only and have not been tested against live merchant accounts; Fonepay, ConnectIPS and UPI are not built.
 
-See the [project map](docs/projectmap.md) for where everything lives and what to do next. Read [architecture](docs/architecture.md), [feature validation](docs/verification.md), and [release guidance](docs/migration.md).
+See the [project map](docs/projectmap.md) for where everything lives and what to do next, and the [vision](docs/vision.md) for where the project is going. Read [architecture](docs/architecture.md), [feature validation](docs/verification.md), and [release guidance](docs/migration.md).

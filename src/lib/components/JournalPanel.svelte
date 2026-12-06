@@ -19,9 +19,11 @@
   let result = $state<Verify | null>(null);
   let busy = $state(false);
   let message = $state('');
+  let adopted = $state<number | null>(null);
   async function run(action: () => Promise<unknown>) {
     busy = true;
     message = '';
+    adopted = null;
     try {
       await action();
       result = await api<Verify>('journal/verify');
@@ -38,7 +40,7 @@
         method: 'POST',
         body: '{}',
       });
-      message = `${$t('Added to the journal')}: ${r.adopted}`;
+      adopted = r.adopted;
     });
 </script>
 
@@ -52,7 +54,10 @@
       >{$t('Download backup')}</a
     >
   </div>
-  {#if message}<p role="status">{$t(message)}</p>{/if}
+  {#if message}<p class="error" role="alert">{$t(message)}</p>{/if}
+  {#if adopted !== null}<p role="status">
+      {$t('Added to the journal')}: {adopted}
+    </p>{/if}
   {#if result && !result.enabled}<p class="empty">
       {$t('The journal is not enabled on this archive yet.')}
     </p>

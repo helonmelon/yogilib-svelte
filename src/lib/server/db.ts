@@ -13,6 +13,13 @@ export interface DB {
   transaction<T>(fn: (db: DB) => Promise<T>): Promise<T>;
 }
 export const isDemo = () => process.env.YOGILIB_DATABASE === 'pglite';
+// Bare-Linux appliance: one data directory holds the embedded database (pg/)
+// and the originals (originals/), the way an Urbit pier holds a whole ship.
+// Used only when no DATABASE_URL is set and this is not the demo.
+export const applianceHome = () =>
+  !isDemo() && !process.env.DATABASE_URL && process.env.YOGILIB_HOME
+    ? resolve(process.env.YOGILIB_HOME)
+    : '';
 // Every migration is additive and idempotent; they run in file-name order.
 export async function migrationFiles() {
   return (await readdir(resolve('migrations')))
@@ -86,9 +93,19 @@ export function database(): Promise<DB> {
       await seedDemo(db);
       return db;
     }
+    const home = applianceHome();
+    if (home) {
+      // The embedded database belongs to this machine, so its additive
+      // migrations apply on start. No demo data or demo accounts are created.
+      const dir = resolve(home, 'pg');
+      await mkdir(dir, { recursive: true });
+      const db = wrapPglite(new PGlite(dir));
+      await migrate(db);
+      return db;
+    }
     if (!process.env.DATABASE_URL)
       throw Error(
-        'Configure DATABASE_URL or use npm run dev for isolated sample data.',
+        'Configure DATABASE_URL, set YOGILIB_HOME for a self-contained appliance, or use npm run dev for isolated sample data.',
       );
     const pool = new pg.Pool({
       connectionString: process.env.DATABASE_URL,

@@ -88,6 +88,8 @@ Goal: Yogilib runs as a self-contained program on a plain Linux machine. It need
 
 Groundwork in 0.5: piers already hold a whole archive in one directory and verify offline.
 
+Done after 0.5 (2026-12-07, see `appliance.md`): `YOGILIB_HOME` single data directory with embedded PGlite, `npm run pier -- import` to boot an empty archive from a verified pier or capsule (same IDs, same journal head, committed only if the journal replays), content-addressed originals that are never deleted, `npm run admin`, and a sample systemd unit in `deploy/`. Not yet run on a real Linux host.
+
 1. **Single data directory.** `YOGILIB_HOME=/var/lib/yogilib` holds `pg/` (embedded Postgres or PGlite for small installs), `originals/` (content-addressed) and `capsules/` (scheduled exports).
 2. **One process.** `node build` behind systemd, with a sample unit file and log rotation. TLS through Caddy or similar, configured once.
 3. **Boot from a capsule.** `yogilib import capsule.json` replays the event log into an empty data directory. Restoring a backup and starting a new mirror then use the same path, and the replay verifies the hash chain as it goes.

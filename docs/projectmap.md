@@ -54,16 +54,17 @@ src/
 
 Other top-level pieces:
 
-| Path                        | Purpose                                                                                                                                              |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `migrations/*.sql`          | Additive schema (001 platform, 002 journal, 003 contributions), applied in name order; external databases only via `npm run db:migrate` after review |
-| `scripts/`                  | `migrate.ts`, `pier.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`, `preview-windows.ps1`                                                |
-| `tests/`                    | Vitest: platform, journal, pier, ai, payments, offline                                                                                               |
-| `static/static/`            | Fonts, images, legacy CSS/JS                                                                                                                         |
-| `android/`, `ios/`          | Capacitor native projects (`capacitor.config.ts`)                                                                                                    |
-| `Dockerfile`, `render.yaml` | Server container; free password-protected Render preview                                                                                             |
-| `.env.example`              | Configuration template, including optional AI and payment keys                                                                                       |
-| `docs/`                     | `vision.md`, `architecture.md`, `ai.md`, `payments.md`, `migration.md`, `hosting.md`, `verification.md`, `tailscale-preview.md`, this map            |
+| Path                        | Purpose                                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `migrations/*.sql`          | Additive schema (001 platform, 002 journal, 003 contributions), applied in name order; external databases only via `npm run db:migrate` after review      |
+| `scripts/`                  | `migrate.ts`, `pier.ts` (export, verify, import), `admin.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`, `preview-windows.ps1`                |
+| `tests/`                    | Vitest: platform, journal, pier, boot, ai, payments, offline                                                                                              |
+| `static/static/`            | Fonts, images, legacy CSS/JS                                                                                                                              |
+| `android/`, `ios/`          | Capacitor native projects (`capacitor.config.ts`)                                                                                                         |
+| `deploy/yogilib.service`    | Sample systemd unit for the bare-Linux appliance (`docs/appliance.md`)                                                                                    |
+| `Dockerfile`, `render.yaml` | Server container; free password-protected Render preview                                                                                                  |
+| `.env.example`              | Configuration template, including optional AI and payment keys                                                                                            |
+| `docs/`                     | `vision.md`, `architecture.md`, `appliance.md`, `ai.md`, `payments.md`, `migration.md`, `hosting.md`, `verification.md`, `tailscale-preview.md`, this map |
 
 ## 3. How a request flows
 
@@ -92,6 +93,7 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 | Dev against Neon  | `npm run dev:postgres`       | `DATABASE_URL` in `.env.local` (dev branch only) |
 | Production server | `npm run build && npm start` | External PostgreSQL                              |
 | Mobile client     | `npm run mobile:sync`        | Talks to server via `VITE_API_URL`               |
+| Appliance         | `YOGILIB_HOME=… node build`  | Embedded PGlite in `$YOGILIB_HOME/pg`            |
 
 **Backups (piers).** `npm run pier -- export <empty-dir>` reads the archive (read-only transaction) and writes `manifest.json`, `documents.jsonl`, `revisions.jsonl`, `journal.jsonl` and `originals/<sha256>.<ext>`. Passwords, sessions, private notes and reading positions are never exported. `npm run pier -- verify <dir>` re-checks every hash and the journal chain with no database; `verify <capsule.json>` does the same for a backup downloaded from the dashboard. Against Neon it uses `DATABASE_URL` from `.env.local` and only reads.
 
@@ -100,7 +102,7 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 | Check                                         | Result                      |
 | --------------------------------------------- | --------------------------- |
 | `npm run check`                               | Pass, 0 errors / 0 warnings |
-| `npm test`                                    | Pass, 46 tests in 6 files   |
+| `npm test`                                    | Pass, 65 tests in 8 files   |
 | `npm run build`                               | Pass                        |
 | `MOBILE_VALIDATE_ONLY=1 npm run build:mobile` | Pass                        |
 | `npm run test:smoke`                          | Pass                        |

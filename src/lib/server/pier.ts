@@ -11,9 +11,9 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import type { DB } from './db';
-import { GENESIS, chainHash, journalEnabled } from './journal';
-import { version } from './archive';
-import { readMedia } from './storage';
+import { GENESIS, chainHash, journalEnabled, verifyJournal } from './journal';
+import { fields, version } from './archive';
+import { putAddressed, readMedia } from './storage';
 
 export const PIER_FORMAT = 'yogilib-pier';
 export const PIER_VERSION = 1;
@@ -324,4 +324,181 @@ export function verifyCapsule(capsule: any) {
         problems.push(`Document ${d.id} differs from its journal`);
     }
   return { ok: problems.length === 0, problems };
+}
+
+// ---------------------------------------------------------------------------
+// Booting an archive from a pier or capsule (vision stage 6).
+//
+// Urbit can rebuild a ship anywhere by replaying its event log. Here, an empty
+// Yogilib database is filled from a verified pier or capsule: documents keep
+// their permanent IDs, revisions are copied, and the journal is copied byte
+// for byte so its hash chain, and the head that mirrors publish, stay the same.
+// The import runs in one transaction and finishes only if replaying the
+// imported journal reproduces the imported documents. It never overwrites:
+// a database that already holds archive data is refused. Restoring a backup
+// and starting a new mirror use this same path.
+
+export type Archive = {
+  documents: Record<string, any>[];
+  revisions: Record<string, any>[];
+  journal: Record<string, any>[];
+  journal_head: string;
+};
+export type BootResult = {
+  documents: number;
+  revisions: number;
+  journal: number;
+  originals: number;
+  head: string;
+};
+type Put = (sha256: string, ext: string, bytes: Buffer) => Promise<string>;
+
+export async function bootFromPier(
+  db: DB,
+  dir: string,
+  options: { put?: Put } = {},
+): Promise<BootResult> {
+  const put = options.put ?? putAddressed;
+  const v = await verifyPier(dir);
+  if (!v.ok || !v.manifest)
+    throw Error('The pier does not verify:\n- ' + v.problems.join('\n- '));
+  const read = async (name: string) =>
+    lines(await readFile(join(dir, name), 'utf8'));
+  const [documents, revisions, journal] = await Promise.all([
+    read('documents.jsonl'),
+    read('revisions.jsonl'),
+    read('journal.jsonl'),
+  ]);
+  // Originals are stored under their SHA-256 (written before the database
+  // transaction; storing the same bytes again is harmless).
+  const paths = new Map<string, string>();
+  for (const o of v.manifest.originals)
+    paths.set(
+      o.sha256,
+      await put(
+        o.sha256,
+        extname(o.file).toLowerCase(),
+        await readFile(join(dir, o.file)),
+      ),
+    );
+  const result = await boot(db, {
+    documents: documents.map(({ original_sha256, ...d }) => ({
+      ...d,
+      file_path: original_sha256 ? paths.get(original_sha256) : d.file_path,
+    })),
+    revisions,
+    journal,
+    journal_head: v.manifest.journal_head,
+  });
+  return { ...result, originals: paths.size };
+}
+
+// A capsule carries no originals; documents keep their recorded file paths,
+// which work again once the same storage (or LEGACY_UPLOAD_DIR) is attached.
+export async function bootFromCapsule(db: DB, capsule: any) {
+  const v = verifyCapsule(capsule);
+  if (!v.ok)
+    throw Error('The capsule does not verify:\n- ' + v.problems.join('\n- '));
+  return boot(db, capsule as Archive);
+}
+
+const ID = /^\d+$/;
+const ACTIONS = new Set([
+  'create',
+  'edit',
+  'restore',
+  'delete',
+  'recover',
+  'adopt',
+]);
+
+async function boot(db: DB, a: Archive): Promise<BootResult> {
+  for (const d of a.documents)
+    if (!ID.test(String(d.id))) throw Error(`Invalid document id ${d.id}`);
+  for (const r of a.revisions)
+    if (!ID.test(String(r.id)) || !ID.test(String(r.document_id)))
+      throw Error(`Invalid revision ${r.id}`);
+  for (const x of a.journal)
+    if (!ID.test(String(x.seq)) || !ACTIONS.has(x.action))
+      throw Error(`Invalid journal entry ${x.seq}`);
+
+  return db.transaction(async (tx) => {
+    if (!(await journalEnabled(tx)))
+      throw Error(
+        'The archive journal table is missing. Run migrations first.',
+      );
+    await tx.query('SELECT pg_advisory_xact_lock(7140101)');
+    const used = await tx.query<{ n: string }>(
+      'SELECT ((SELECT count(*) FROM documents)+(SELECT count(*) FROM document_revisions)+(SELECT count(*) FROM archive_journal))::text AS n',
+    );
+    if (Number(used.rows[0].n))
+      throw Error(
+        'Refusing to import: this database already holds archive data. Import only into an empty archive.',
+      );
+
+    // uploaded_by and the journal's actor column name accounts on the old
+    // server, which do not exist here, so they are not carried over; the
+    // original actor stays inside each hashed journal entry.
+    const keys = ['id', ...fields, 'file_path', 'uploaded_by', 'created_at'];
+    const insert = `INSERT INTO documents(${keys.join(',')}) VALUES(${keys.map((_, i) => '$' + (i + 1)).join(',')})`;
+    for (const d of a.documents)
+      await tx.query(insert, [
+        d.id,
+        ...fields.map((k) => d[k] ?? null),
+        d.file_path ?? null,
+        null,
+        d.created_at || new Date().toISOString(),
+      ]);
+    for (const r of a.revisions)
+      await tx.query(
+        'INSERT INTO document_revisions(id,document_id,snapshot,created_at) VALUES($1,$2,$3::jsonb,$4)',
+        [
+          r.id,
+          r.document_id,
+          typeof r.snapshot === 'string'
+            ? r.snapshot
+            : JSON.stringify(r.snapshot),
+          r.created_at,
+        ],
+      );
+    for (const x of a.journal) {
+      const e = JSON.parse(x.entry);
+      await tx.query(
+        'INSERT INTO archive_journal(seq,at,action,document_id,actor,entry,snapshot,prev_hash,hash) VALUES($1,$2,$3,$4,NULL,$5,$6,$7,$8)',
+        [
+          x.seq,
+          String(e.at ?? ''),
+          x.action,
+          x.document_id,
+          x.entry,
+          x.snapshot,
+          x.prev_hash,
+          x.hash,
+        ],
+      );
+    }
+    // New IDs continue after the imported ones.
+    for (const [table, column] of [
+      ['documents', 'id'],
+      ['document_revisions', 'id'],
+      ['archive_journal', 'seq'],
+    ])
+      await tx.query(
+        `SELECT setval(pg_get_serial_sequence('${table}','${column}'),max(${column})) FROM ${table} HAVING max(${column}) IS NOT NULL`,
+      );
+
+    // The imported archive must replay to itself before it is committed.
+    const check = await verifyJournal(tx);
+    if (!check.ok || check.head !== a.journal_head)
+      throw Error(
+        'The imported journal does not reproduce the imported documents; nothing was imported.',
+      );
+    return {
+      documents: a.documents.length,
+      revisions: a.revisions.length,
+      journal: a.journal.length,
+      originals: 0,
+      head: check.head,
+    };
+  });
 }

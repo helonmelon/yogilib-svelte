@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, unlink } from 'node:fs/promises';
 import { resolve, basename, extname } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   S3Client,
   PutObjectCommand,
@@ -9,7 +9,14 @@ import {
 } from '@aws-sdk/client-s3';
 import { Failure } from './archive';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '../limits';
-const root = () => resolve(process.env.YOGILIB_UPLOAD_DIR || '.local/uploads');
+import { applianceHome } from './db';
+const root = () =>
+  resolve(
+    process.env.YOGILIB_UPLOAD_DIR ||
+      (applianceHome()
+        ? resolve(applianceHome(), 'originals')
+        : '.local/uploads'),
+  );
 const client = () =>
   new S3Client({
     region: process.env.AWS_REGION || 'auto',
@@ -60,6 +67,38 @@ export async function saveMedia(file: File) {
   }
   return '/api/files/' + key;
 }
+// Stores bytes under a key derived from their SHA-256, so an original can
+// never be changed in place: the same key always names the same bytes. Writing
+// an original that is already stored is a no-op.
+export async function putAddressed(sha256: string, ext: string, bytes: Buffer) {
+  if (
+    !/^[a-f0-9]{64}$/.test(sha256) ||
+    !/^(\.(pdf|png|jpe?g|webp))?$/.test(ext)
+  )
+    throw Error('Invalid content address');
+  const key = sha256 + ext;
+  if (process.env.S3_BUCKET)
+    await client().send(
+      new PutObjectCommand({
+        Bucket: process.env.S3_BUCKET,
+        Key: 'originals/' + key,
+        Body: bytes,
+        ContentType: mediaType(key),
+      }),
+    );
+  else {
+    await mkdir(root(), { recursive: true });
+    const path = resolve(root(), key);
+    await writeFile(path, bytes, { flag: 'wx' }).catch(async (e) => {
+      if (e?.code !== 'EEXIST') throw e;
+      // Already stored: it must be the same bytes, or storage is damaged.
+      const stored = createHash('sha256').update(await readFile(path));
+      if (stored.digest('hex') !== sha256)
+        throw Error(`Stored original ${key} does not match its hash`);
+    });
+  }
+  return '/api/files/' + key;
+}
 export async function readMedia(key: string, legacy = false) {
   if (key !== basename(key) || key.startsWith('.') || !/^[\w.-]+$/.test(key))
     throw new Failure(404, 'File not found');
@@ -87,6 +126,9 @@ export async function removeMedia(path: string) {
   if (!path.startsWith('/api/files/')) return;
   const key = path.slice(11);
   if (key !== basename(key)) return;
+  // Content-addressed originals (restored from a pier) may be shared by
+  // several documents and are kept, like every version in Clay.
+  if (/^[a-f0-9]{64}(\.[a-z]+)?$/.test(key)) return;
   if (process.env.S3_BUCKET)
     await client().send(
       new DeleteObjectCommand({

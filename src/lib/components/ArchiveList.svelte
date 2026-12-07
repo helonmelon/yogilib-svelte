@@ -16,6 +16,15 @@
   // The public landing view gets an introduction; search results and the
   // dashboard stay compact so results sit at the top.
   const hero = $derived(!admin && !data.query && !data.offset);
+  // Each category gets its own cover tint (see .document-symbol[data-kind]).
+  const kinds: Record<string, string> = {
+    किताब: 'book',
+    कागजात: 'document',
+    रेकर्ड: 'record',
+    पत्रिका: 'journal',
+    अंश: 'excerpt',
+  };
+  const coverKind = (category: string) => kinds[category] ?? 'other';
   let deleting = $state<string | null>(null);
   let pendingDelete = $state<string | null>(null);
   async function deleteDocument(id: string) {
@@ -104,7 +113,11 @@
   </nav>
   <div class="document-list">
     {#each data.documents as doc}<article class="document-row">
-        <div class="document-symbol" aria-hidden="true">ग्रन्थ</div>
+        <div class="document-symbol" data-kind={coverKind(doc.category)} aria-hidden="true">
+          <span class="cover-mark">{doc.category && doc.category !== allCategory ? doc.category : 'ग्रन्थ'}</span>
+          <span class="cover-rule"></span>
+          <span class="cover-lang">{doc.lang}</span>
+        </div>
         <div class="document-summary">
           <span class="eyebrow">{$t(doc.category)} · {doc.lang}</span>
           <h2>

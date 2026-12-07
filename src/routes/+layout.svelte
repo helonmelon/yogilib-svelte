@@ -185,14 +185,23 @@
           >{$t('Sync now')}{pending ? ` (${pending})` : ''}</button
         >{/if}</span
     >
-    <label class="sr-only" for="language">Interface language</label><select
-      id="language"
-      class="language-select"
-      value={$locale}
-      onchange={(e) => language(e.currentTarget.value)}
-      ><option value="en">English</option><option value="ne">नेपाली</option
-      ></select
-    ><button
+    <div class="lang-switch" role="group" aria-label={$t('Interface language')}>
+      <button
+        type="button"
+        lang="en"
+        aria-label="English"
+        aria-pressed={$locale !== 'ne'}
+        onclick={() => $locale !== 'en' && language('en')}
+        ><span class="lang-full">English</span><span class="lang-short">EN</span></button
+      ><button
+        type="button"
+        lang="ne"
+        aria-label="नेपाली"
+        aria-pressed={$locale === 'ne'}
+        onclick={() => $locale !== 'ne' && language('ne')}
+        ><span class="lang-full">नेपाली</span><span class="lang-short">ने</span></button
+      >
+    </div><button
       class="quiet theme-toggle"
       onclick={cycleTheme}
       aria-label={$t(themeLabel)}

@@ -6,6 +6,7 @@
   import ConfirmDialog from './ConfirmDialog.svelte';
   import EmptyState from './EmptyState.svelte';
   import type { Snippet } from 'svelte';
+  import { markParts } from '$lib/search-text';
   let {
     data,
     admin = false,
@@ -16,6 +17,10 @@
   // The public landing view gets an introduction; search results and the
   // dashboard stay compact so results sit at the top.
   const hero = $derived(!admin && !data.query && !data.offset);
+  // Public search results get their own heading and highlighted matches.
+  const searching = $derived(!admin && !!data.query);
+  const docHref = (id: string) =>
+    `/document/${id}` + (searching ? `?find=${encodeURIComponent(data.query.trim())}` : '');
   // Each category gets its own cover tint (see .document-symbol[data-kind]).
   const kinds: Record<string, string> = {
     किताब: 'book',
@@ -70,6 +75,9 @@
     >
   </form>
 {/snippet}
+{#snippet marked(text: string)}{#if searching}{#each markParts(text, data.query) as part}{#if part.hit}<mark
+        >{part.text}</mark
+      >{:else}{part.text}{/if}{/each}{:else}{text}{/if}{/snippet}
 <section class="archive" class:has-hero={hero}>
   {#if hero}<header class="home-hero">
       <div class="hero-text">
@@ -93,12 +101,21 @@
         <span class="count">{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span>
       </div>
     </div>{:else}<div class="section-heading">
-      <div>
-        <span class="eyebrow">YOGILIB / COLLECTION</span>
-        <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
-      </div>
+      {#if searching}<div>
+          <span class="eyebrow">{$t('Search results')}</span>
+          <h1 class="search-title">“{data.query}”</h1>
+        </div>{:else}<div>
+          <span class="eyebrow">YOGILIB / COLLECTION</span>
+          <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
+        </div>{/if}
       <div class="heading-side">
         <span class="count">{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span>
+        {#if searching}<a
+            class="button quiet clear-search"
+            href={`?cat=${encodeURIComponent(data.category || allCategory)}`}
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg
+            >{$t('Clear search')}</a
+          >{/if}
         {@render actions?.()}
       </div>
     </div>
@@ -121,10 +138,14 @@
         <div class="document-summary">
           <span class="eyebrow">{$t(doc.category)} · {doc.lang}</span>
           <h2>
-            <a href={`/document/${doc.id}`}>{doc.title_np || doc.title}</a>
+            <a href={docHref(doc.id)}>{@render marked(doc.title_np || doc.title)}</a>
           </h2>
-          {#if doc.title_np}<p class="english-title">{doc.title}</p>{/if}
-          <p>{doc.description}</p>
+          {#if doc.title_np}<p class="english-title">{@render marked(doc.title)}</p>{/if}
+          <p>{@render marked(doc.description || '')}</p>
+          {#if searching && doc.match}<blockquote class="search-match">
+              <span class="match-label">{$t('In the text')}</span>
+              {@render marked(doc.match)}
+            </blockquote>{/if}
           <small
             >{doc.orig_author_np || doc.orig_author}
             {doc.orig_year ? '· ' + doc.orig_year : ''}</small

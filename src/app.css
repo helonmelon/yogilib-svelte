@@ -848,6 +848,61 @@ html[lang='ne'] .eyebrow {
   font-family: var(--serif);
   color: var(--ink-2) !important;
 }
+/* Search results: highlighted matches and the passage they were found in. */
+.document-summary mark {
+  padding: 0 0.12em;
+  border-radius: 3px;
+  background: var(--hl);
+  color: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.search-match {
+  position: relative;
+  z-index: 1;
+  max-width: 68ch;
+  margin: 0.35rem 0 0.75rem;
+  padding: 0.55rem 0.85rem 0.6rem;
+  border-left: 3px solid var(--saffron);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-warm);
+  color: var(--ink-2);
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  pointer-events: none;
+}
+.match-label {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--eyebrow);
+  font-family: Hind, system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html[lang='ne'] .match-label {
+  letter-spacing: 0;
+  font-size: 0.78rem;
+}
+.search-title {
+  overflow-wrap: anywhere;
+}
+.clear-search {
+  min-height: 2.1rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+}
+.clear-search svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 /* Landing introduction (public archive, no active search). */
 .archive.has-hero {
   margin-top: 1.75rem;

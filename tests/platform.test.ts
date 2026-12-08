@@ -339,3 +339,24 @@ describe('Non-destructive migration', () => {
     await raw.close();
   });
 });
+describe('Search result excerpts', () => {
+  it('finds the passage around a match and marks matching words', async () => {
+    const { matchSnippet, markParts } = await import('../src/lib/search-text');
+    const text = 'Lorem '.repeat(40) + 'the East India Company and the Kingdom of Nepal ' + 'ipsum '.repeat(40);
+    const snippet = matchSnippet(text, 'company');
+    expect(snippet).toContain('East India Company');
+    expect(snippet.startsWith('… ')).toBe(true);
+    expect(snippet.endsWith(' …')).toBe(true);
+    expect(snippet.length).toBeLessThan(240);
+    expect(matchSnippet('सुगौली सन्धि नेपाल', 'सन्धि')).toBe('सुगौली सन्धि नेपाल');
+    expect(matchSnippet(text, 'absent')).toBe('');
+    expect(
+      markParts('Treaty of Sugauli', 'sugauli treaty').filter((p) => p.hit).map((p) => p.text),
+    ).toEqual(['Treaty', 'Sugauli']);
+    expect(markParts('a (b)', '(b')).toEqual([
+      { text: 'a ', hit: false },
+      { text: '(b', hit: true },
+      { text: ')', hit: false },
+    ]);
+  });
+});

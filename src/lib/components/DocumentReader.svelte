@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { goto, invalidateAll } from '$app/navigation';
+  import { afterNavigate, goto, invalidateAll } from '$app/navigation';
   import { t } from '$lib/i18n';
   import { api, send, assetURL } from '$lib/client/api';
   import {
@@ -344,6 +344,14 @@
       status(e);
     }
   }
+  // Arriving from search results: jump to the first match once the router
+  // has finished its own scroll handling.
+  afterNavigate(({ to }) => {
+    const fromSearch = to?.url.searchParams.get('find')?.trim();
+    if (!fromSearch) return;
+    query = fromSearch.slice(0, 200);
+    tick().then(find);
+  });
   onMount(() => {
     let alive = true;
     try {

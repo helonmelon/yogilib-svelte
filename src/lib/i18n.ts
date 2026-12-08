@@ -80,6 +80,8 @@ const added: Record<string, string> = {
   'Find in document': 'कागजातमा खोज्नुहोस्',
   Find: 'खोज्नुहोस्',
   'Reading tools': 'पढ्ने सुविधा',
+  'Search results': 'खोजका नतिजा',
+  'In the text': 'पाठभित्र',
   'Font size': 'अक्षरको आकार',
   'Line spacing': 'पङ्क्तिको दूरी',
   'Page width': 'पृष्ठको चौडाइ',

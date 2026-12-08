@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { DB } from './db';
 import type { ArchiveDocument, User } from '../types';
 import { categories, canDelete } from '../types';
+import { matchSnippet } from '../search-text';
 export class Failure extends Error {
   constructor(
     public status: number,
@@ -122,9 +123,13 @@ export async function listDocuments(db: DB, q = '', cat = '', offset = 0) {
     params,
   );
   return {
-    documents: rows
-      .map(documentRow)
-      .map((d) => ({ ...d, body_html: '', body_text: '' })),
+    documents: rows.map(documentRow).map((d) => ({
+      ...d,
+      // Where the query appears in the text, so results show the passage.
+      match: q.trim() ? matchSnippet(d.body_text || '', q) : '',
+      body_html: '',
+      body_text: '',
+    })),
     total: Number(total.rows[0].count),
     offset,
   };

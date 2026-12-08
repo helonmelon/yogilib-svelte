@@ -25,7 +25,8 @@
     "build:offline": "svelte-kit sync && vite build --config vite.offline.config.ts && node scripts/offline-worker.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "format": "prettier --write src tests scripts *.ts *.js *.json *.md docs/*.md",
-    "pier": "node --env-file-if-exists=.env.local --import tsx scripts/pier.ts"
+    "pier": "node --env-file-if-exists=.env.local --import tsx scripts/pier.ts",
+    "account": "node --env-file-if-exists=.env.local --import tsx scripts/account.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

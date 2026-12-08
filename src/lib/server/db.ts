@@ -1,5 +1,12 @@
 import { readFile, readdir, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import {
+  openSync,
+  readFileSync,
+  writeSync,
+  closeSync,
+  unlinkSync,
+} from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
@@ -13,6 +20,19 @@ export interface DB {
   transaction<T>(fn: (db: DB) => Promise<T>): Promise<T>;
 }
 export const isDemo = () => process.env.YOGILIB_DATABASE === 'pglite';
+// Appliance mode: an embedded database in the operator's own data directory,
+// with no demo data or demo accounts. Used on a bare Linux host (see
+// docs/bare-linux.md), where the program owns its data the way an Urbit ship
+// owns its pier.
+export const isEmbedded = () => process.env.YOGILIB_DATABASE === 'embedded';
+// One directory holding everything the appliance keeps: pg/ and originals/.
+export const homeDir = () =>
+  process.env.YOGILIB_HOME ? resolve(process.env.YOGILIB_HOME) : null;
+export const localDatabaseDir = () =>
+  resolve(
+    process.env.YOGILIB_LOCAL_DB ||
+      (homeDir() ? resolve(homeDir()!, 'pg') : '.local/postgres'),
+  );
 // Every migration is additive and idempotent; they run in file-name order.
 export async function migrationFiles() {
   return (await readdir(resolve('migrations')))
@@ -75,15 +95,55 @@ export async function seedDemo(db: DB) {
       [`${role}@demo.yogilib.invalid`, hash, role],
     );
 }
+// The embedded database is single-process. A pid file in its directory stops
+// a second process (a console command while the server runs, or a second
+// server) from opening the same archive. A stale file from a crashed process
+// is taken over.
+export function lockDataDirectory(dir: string) {
+  const file = resolve(dir, 'yogilib.pid');
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const fd = openSync(file, 'wx');
+      writeSync(fd, String(process.pid));
+      closeSync(fd);
+      process.once('exit', () => {
+        try {
+          if (readFileSync(file, 'utf8') === String(process.pid))
+            unlinkSync(file);
+        } catch {}
+      });
+      return;
+    } catch (e: any) {
+      if (e?.code !== 'EEXIST') throw e;
+      const pid = Number(readFileSync(file, 'utf8'));
+      let alive = false;
+      try {
+        alive = pid > 0 && pid !== process.pid && process.kill(pid, 0);
+      } catch (k: any) {
+        alive = k?.code === 'EPERM';
+      }
+      if (pid === process.pid) return;
+      if (alive)
+        throw Error(
+          `The archive in ${dir} is open in another process (pid ${pid}). Stop the Yogilib service first.`,
+        );
+      unlinkSync(file);
+    }
+  }
+  throw Error(`Could not lock ${dir}`);
+}
 let ready: Promise<DB> | undefined;
 export function database(): Promise<DB> {
   return (ready ??= (async () => {
-    if (isDemo()) {
-      const dir = resolve(process.env.YOGILIB_LOCAL_DB || '.local/postgres');
+    if (isDemo() || isEmbedded()) {
+      const dir = localDatabaseDir();
       await mkdir(dir, { recursive: true });
+      if (isEmbedded()) lockDataDirectory(dir);
       const db = wrapPglite(new PGlite(dir));
+      // Local data directories belong to this program, so additive
+      // migrations apply on start. External databases never migrate here.
       await migrate(db);
-      await seedDemo(db);
+      if (isDemo()) await seedDemo(db);
       return db;
     }
     if (!process.env.DATABASE_URL)

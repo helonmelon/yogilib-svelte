@@ -44,3 +44,19 @@ export async function revokeSession(db: DB, token?: string) {
       digest(token),
     ]);
 }
+// Creates an account from the server console (an appliance has no sign-up
+// page). Returns the generated password, shown once and never stored.
+export async function createAccount(db: DB, email: string, role: string) {
+  const address = email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))
+    throw Error('Enter a valid e-mail address');
+  if (!['viewer', 'uploader', 'admin'].includes(role))
+    throw Error('Role must be viewer, uploader or admin');
+  const password = randomBytes(15).toString('base64url');
+  const r = await db.query(
+    'INSERT INTO users(email,password_hash,role) VALUES($1,$2,$3) ON CONFLICT(email) DO NOTHING RETURNING id',
+    [address, await bcrypt.hash(password, 10), role],
+  );
+  if (!r.rows.length) throw Error('An account with this e-mail already exists');
+  return password;
+}

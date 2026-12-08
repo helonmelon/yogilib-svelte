@@ -1,0 +1,38 @@
+# Sample systemd unit for the Yogilib bare-Linux appliance (docs/bare-linux.md).
+# Install: copy to /etc/systemd/system/yogilib.service, adjust paths, then
+#   systemctl daemon-reload && systemctl enable --now yogilib
+# Not used by any hosted deployment.
+[Unit]
+Description=Yogilib archive
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yogilib
+Group=yogilib
+WorkingDirectory=/opt/yogilib
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=BODY_SIZE_LIMIT=32M
+Environment=YOGILIB_DATABASE=embedded
+Environment=YOGILIB_HOME=/var/lib/yogilib
+# Set to the public address served by the TLS proxy in front of this process.
+Environment=ORIGIN=https://archive.example.org
+Environment=PUBLIC_APP_ORIGIN=https://archive.example.org
+# Optional keys (AI, payments) go in this file, readable only by root/yogilib.
+EnvironmentFile=-/etc/yogilib/env
+ExecStart=/usr/bin/node build
+Restart=on-failure
+RestartSec=5
+# The archive is the only thing this process may write.
+StateDirectory=yogilib
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/yogilib
+
+[Install]
+WantedBy=multi-user.target

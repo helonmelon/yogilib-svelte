@@ -46,7 +46,7 @@ Every create, edit, restore, delete, recovery and adoption is appended to `archi
 
 - `/changes` lists recent changes publicly (titles and actions, never who made them). Admins can recover a deleted document under its original ID from its latest deletion entry; the original file is not restored.
 - `GET /api/journal/verify` (admin) recomputes the chain, then replays it and reports documents that match, were changed outside the journal, are missing without a deletion entry, or predate the journal. `POST /api/journal/adopt` records the last group once, after migration.
-- `GET /api/journal/export` (admin) downloads a capsule: documents, revisions and the journal, without accounts, sessions, notes or reading progress. `npm run pier -- export <dir>` writes the same plus every original, content-addressed. `npm run pier -- verify <dir|capsule.json>` checks either offline.
+- `GET /api/journal/export` (admin) downloads a capsule: documents, revisions and the journal, without accounts, sessions, notes or reading progress. `npm run pier -- export <dir>` writes the same plus every original, content-addressed. `npm run pier -- verify <dir|capsule.json>` checks either offline, and `npm run pier -- import <dir|capsule.json>` rebuilds an empty archive from either (`bare-linux.md`).
 - `GET /api/me/export` gives any signed-in reader their own notes and reading positions.
 - The dashboard "Preservation" panel exposes verify, adopt and the backup download.
 - Until an external database has run migration 002, changes still work and are simply not journaled.

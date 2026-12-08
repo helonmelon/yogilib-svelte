@@ -83,7 +83,7 @@ Actual native compilation, physical-device testing, signing, app icons, store me
 - Queued private notes and reading-position sync with explicit conflict handling.
 - First-visit welcome panel explaining search, reading and signing in.
 - Archive journal: every change is recorded in a tamper-evident, hash-chained log with full snapshots. Public recent-changes page, recovery of deleted documents, and an admin Preservation panel that checks the archive against the journal and downloads a backup.
-- Backups that verify offline: `npm run pier -- export|verify` for a complete directory with originals, and dashboard capsule downloads. Readers can download their own notes and reading positions.
+- Backups that verify offline: `npm run pier -- export|verify` for a complete directory with originals, and dashboard capsule downloads. `npm run pier -- import` boots an empty archive from either one, with the same journal head (`docs/bare-linux.md`). Readers can download their own notes and reading positions.
 - Optional AI reading aids (summaries, explanations, cited "Ask the archive") through the Claude API, off until `ANTHROPIC_API_KEY` is set. See [AI](docs/ai.md).
 - Optional reader contributions through Stripe, eSewa and Khalti, each hidden until its keys are set. See [payments](docs/payments.md).
 - Optional shared-password gate and `render.yaml` for a free private preview. See [hosting](docs/hosting.md).

@@ -9,7 +9,13 @@ import {
 } from '@aws-sdk/client-s3';
 import { Failure } from './archive';
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from '../limits';
-const root = () => resolve(process.env.YOGILIB_UPLOAD_DIR || '.local/uploads');
+const root = () =>
+  resolve(
+    process.env.YOGILIB_UPLOAD_DIR ||
+      (process.env.YOGILIB_HOME
+        ? resolve(process.env.YOGILIB_HOME, 'originals')
+        : '.local/uploads'),
+  );
 const client = () =>
   new S3Client({
     region: process.env.AWS_REGION || 'auto',
@@ -57,6 +63,29 @@ export async function saveMedia(file: File) {
   else {
     await mkdir(root(), { recursive: true });
     await writeFile(resolve(root(), key), bytes, { flag: 'wx' });
+  }
+  return '/api/files/' + key;
+}
+// Stores an original under its content address (`<sha256>.<ext>`), as when
+// a pier is imported. The name is the hash of the bytes, so an existing file
+// with that name already holds them and is left untouched.
+export async function putOriginal(key: string, bytes: Buffer) {
+  if (!/^[a-f0-9]{64}(\.(pdf|png|jpe?g|webp))?$/.test(key))
+    throw new Failure(400, 'Invalid original name');
+  if (process.env.S3_BUCKET)
+    await client().send(
+      new PutObjectCommand({
+        Bucket: process.env.S3_BUCKET,
+        Key: 'originals/' + key,
+        Body: bytes,
+        ContentType: mediaType(key),
+      }),
+    );
+  else {
+    await mkdir(root(), { recursive: true });
+    await writeFile(resolve(root(), key), bytes, { flag: 'wx' }).catch((e) => {
+      if (e?.code !== 'EEXIST') throw e;
+    });
   }
   return '/api/files/' + key;
 }

@@ -86,11 +86,11 @@ The archive stays free to read. Payments fund it and unlock extras: higher AI qu
 
 Goal: Yogilib runs as a self-contained program on a plain Linux machine. It needs no cloud database, no container platform and no managed storage, the way an Urbit ship runs on Vere.
 
-Groundwork in 0.5: piers already hold a whole archive in one directory and verify offline.
+Groundwork in 0.5: piers already hold a whole archive in one directory and verify offline. Added 2026-12-08 (`docs/bare-linux.md`): embedded mode (`YOGILIB_DATABASE=embedded`, `YOGILIB_HOME`) with a single-process lock, booting an empty archive from a pier or capsule (`npm run pier -- import`), console account creation (`npm run account`), and a sample systemd unit and Caddyfile in `deploy/`. None of it has been tried on a real host yet.
 
-1. **Single data directory.** `YOGILIB_HOME=/var/lib/yogilib` holds `pg/` (embedded Postgres or PGlite for small installs), `originals/` (content-addressed) and `capsules/` (scheduled exports).
-2. **One process.** `node build` behind systemd, with a sample unit file and log rotation. TLS through Caddy or similar, configured once.
-3. **Boot from a capsule.** `yogilib import capsule.json` replays the event log into an empty data directory. Restoring a backup and starting a new mirror then use the same path, and the replay verifies the hash chain as it goes.
+1. **Single data directory.** (Built, untested on a host.) `YOGILIB_HOME=/var/lib/yogilib` holds `pg/` (embedded Postgres or PGlite for small installs), `originals/` (content-addressed) and `capsules/` (scheduled exports).
+2. **One process.** (Sample unit built.) `node build` behind systemd, with a sample unit file and log rotation. TLS through Caddy or similar, configured once.
+3. **Boot from a capsule.** (Built.) `npm run pier -- import <pier or capsule.json>` replays the event log into an empty data directory. Restoring a backup and starting a new mirror then use the same path, and the replay verifies the hash chain as it goes.
 4. **Scheduled self-backup.** A nightly capsule export, with the journal head hash published, so anyone can check that a mirror matches.
 5. **Later:** a single static binary (Node SEA or Bun compile), an immutable OS image, and peer mirrors that sync journals from the journal head.
 

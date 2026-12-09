@@ -34,7 +34,7 @@ src/
 │  │  ├─ api.ts            every API endpoint + role checks
 │  │  ├─ archive.ts        search, sanitising, edits, revisions, deletion
 │  │  ├─ journal.ts        hash-chained change log: verify, replay, adopt, recover
-│  │  ├─ payments.ts       Stripe, eSewa, Khalti contributions
+│  │  ├─ payments.ts       Stripe, eSewa, Khalti, Razorpay UPI; reconciliation
 │  │  ├─ pier.ts           pier and capsule backups, offline verification
 │  │  ├─ auth.ts           bcrypt passwords, hashed sessions
 │  │  ├─ db.ts             PostgreSQL / PGlite connection, dev seeding
@@ -95,12 +95,12 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 
 **Backups (piers).** `npm run pier -- export <empty-dir>` reads the archive (read-only transaction) and writes `manifest.json`, `documents.jsonl`, `revisions.jsonl`, `journal.jsonl` and `originals/<sha256>.<ext>`. Passwords, sessions, private notes and reading positions are never exported. `npm run pier -- verify <dir>` re-checks every hash and the journal chain with no database; `verify <capsule.json>` does the same for a backup downloaded from the dashboard. Against Neon it uses `DATABASE_URL` from `.env.local` and only reads.
 
-## 5. Current status (checked 2026-12-06, Node 22)
+## 5. Current status (checked 2026-12-09, Node 22)
 
 | Check                                         | Result                      |
 | --------------------------------------------- | --------------------------- |
 | `npm run check`                               | Pass, 0 errors / 0 warnings |
-| `npm test`                                    | Pass, 46 tests in 6 files   |
+| `npm test`                                    | Pass, 62 tests in 7 files   |
 | `npm run build`                               | Pass                        |
 | `MOBILE_VALIDATE_ONLY=1 npm run build:mobile` | Pass                        |
 | `npm run test:smoke`                          | Pass                        |
@@ -109,7 +109,7 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 ## 6. Next steps, in order
 
 1. **Migration rehearsal.** Copy the live Neon archive to a development branch, review all three migrations, run `npm run db:migrate`, adopt existing documents into the journal, and check stored HTML appearance, passwords, attachments and revisions (see `docs/migration.md`).
-2. **Decide which optional services to switch on.** AI needs `ANTHROPIC_API_KEY` and a review of sending archive text to Anthropic (`docs/ai.md`). Payments need merchant accounts and sandbox testing first (`docs/payments.md`); Fonepay, ConnectIPS and UPI (PhonePe, Google Pay) are not built.
+2. **Decide which optional services to switch on.** AI needs `ANTHROPIC_API_KEY` and a review of sending archive text to Anthropic (`docs/ai.md`). Payments need merchant accounts and sandbox testing first (`docs/payments.md`); UPI (PhonePe, Google Pay) for India is built through Razorpay; Fonepay and ConnectIPS are not built.
 3. **Login.** Either implement Google sign-in (server-side OAuth in `lib/server/auth.ts` + `api.ts`) or hide the disabled button. Localise the login page strings through `$t(...)`.
 4. **Decide on downloads.** The download button is gone but `download()` in `lib/client/offline.ts` and the `src/offline/` reader remain. Restore a button in `DocumentReader.svelte` or remove the dead code with its service worker and tests.
 5. **Tidy leftovers.** Unused strings in `src/lib/i18n.ts` (Downloads, Excerpts, Mission, Store, …) and unused HTML in `src/lib/content/`.

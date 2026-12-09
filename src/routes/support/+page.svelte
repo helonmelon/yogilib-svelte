@@ -8,7 +8,7 @@
     name: string;
     currency: string;
     minimum: number;
-    region: 'international' | 'nepal';
+    region: 'international' | 'nepal' | 'india';
   };
   let { data } = $props();
   let list = $state<Provider[]>([]);
@@ -18,6 +18,13 @@
   let busy = $state(false);
   let error = $state('');
   let history = $state<any[]>([]);
+  let checking = $state(false);
+  let checked = $state('');
+  const regions: Record<string, string> = {
+    nepal: 'Within Nepal',
+    india: 'From India (UPI)',
+    international: 'International',
+  };
   const provider = $derived(list.find((p) => p.id === chosen));
   const result = $derived(page.url.searchParams.get('result'));
   const messages: Record<string, string> = {
@@ -40,7 +47,19 @@
   function pick(id: string) {
     chosen = id;
     const p = list.find((x) => x.id === id);
-    if (p) amount = p.currency === 'npr' ? 500 : 10;
+    if (p) amount = p.currency === 'usd' || p.currency === 'eur' ? 10 : 500;
+  }
+  async function reconcile() {
+    checking = true;
+    error = '';
+    try {
+      const r = await send('support/reconcile', {});
+      checked = `${r.checked} · ${r.paid} ✓ · ${r.failed} ✗ · ${r.pending} …`;
+      history = await api('support/contributions');
+    } catch (err) {
+      error = (err as Error).message;
+    }
+    checking = false;
   }
   async function contribute(e: SubmitEvent) {
     e.preventDefault();
@@ -95,9 +114,9 @@
     <form class="card support-form" onsubmit={contribute}>
       <fieldset>
         <legend>{$t('Payment method')}</legend>
-        {#each ['nepal', 'international'] as region}
+        {#each Object.keys(regions) as region}
           {#if list.some((p) => p.region === region)}<p class="muted">
-              {$t(region === 'nepal' ? 'Within Nepal' : 'International')}
+              {$t(regions[region])}
             </p>{/if}
           {#each list.filter((p) => p.region === region) as p}
             <label class="method" class:active={chosen === p.id}
@@ -135,6 +154,17 @@
     </form>
   {/if}
   {#if history.length}<h2>{$t('Recent contributions')}</h2>
+    {#if history.some((c) => c.status === 'pending')}<p class="form-actions">
+        <button
+          class="button"
+          type="button"
+          disabled={checking}
+          onclick={reconcile}
+          >{checking
+            ? $t('Checking…')
+            : $t('Check pending payments with providers')}</button
+        >{#if checked}<span class="muted">{checked}</span>{/if}
+      </p>{/if}
     <table class="contributions">
       <thead
         ><tr

@@ -76,7 +76,8 @@ Still to do:
 The archive stays free to read. Payments fund it and unlock extras: higher AI quotas, bulk export and supporter badges.
 
 - Done in 0.5: `/support` with **Stripe**, **eSewa** and **Khalti**, completion decided only by each provider's confirmation, no card or wallet details stored (`docs/payments.md`). Not yet tested against live merchant accounts.
-- Still to do: refunds, membership plans, an append-only payment event log following the journal pattern, and the remaining gateways below.
+- Done after 0.5: **Razorpay** for donors in India (UPI: PhonePe, Google Pay, BHIM), and reconciliation of stale pending payments against every provider (`POST /api/support/reconcile`).
+- Still to do: refunds, membership plans, an append-only payment event log following the journal pattern, Fonepay, ConnectIPS and PayPal.
 - **International:** Stripe (cards, Apple Pay and Google Pay wallets) and PayPal.
 - **Nepal:** eSewa, Khalti, Fonepay QR (the Nepali interoperable QR network, often called "PhonePay"), and ConnectIPS.
 - **India (for donors there):** PhonePe and Google Pay UPI, through a UPI-capable gateway such as Razorpay.

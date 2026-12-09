@@ -27,6 +27,7 @@ import {
   completeReturn,
   stripeWebhook,
   recentContributions,
+  reconcilePending,
 } from './payments';
 import type { User } from '../types';
 async function input(request: Request) {
@@ -213,8 +214,14 @@ export async function handleAPI(event: RequestEvent) {
         requireUser('admin');
         return json(await recentContributions(db));
       }
+      if (path[1] === 'reconcile' && method === 'POST') {
+        requireUser('admin');
+        return json(await reconcilePending(db));
+      }
       if (
-        (path[1] === 'esewa' || path[1] === 'khalti') &&
+        (path[1] === 'esewa' ||
+          path[1] === 'khalti' ||
+          path[1] === 'razorpay') &&
         path[2] === 'return' &&
         method === 'GET'
       ) {

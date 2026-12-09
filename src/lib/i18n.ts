@@ -172,6 +172,10 @@ const added: Record<string, string> = {
     'अनलाइन सहयोग अहिले खुला छैन। सहयोग गर्न हामीलाई लेख्नुहोस्।',
   'Payment method': 'भुक्तानी विधि',
   'Within Nepal': 'नेपालभित्र',
+  'From India (UPI)': 'भारतबाट (UPI)',
+  'Check pending payments with providers':
+    'बाँकी भुक्तानी प्रदायकसँग जाँच्नुहोस्',
+  'Checking…': 'जाँच्दै…',
   International: 'अन्तर्राष्ट्रिय',
   Amount: 'रकम',
   'Opening payment…': 'भुक्तानी खुल्दैछ…',

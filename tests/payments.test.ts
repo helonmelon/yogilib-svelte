@@ -7,6 +7,7 @@ import { database } from '../src/lib/server/db';
 import { handleAPI } from '../src/lib/server/api';
 import {
   esewaSignature,
+  razorpayLinkSignature,
   setPaymentFetch,
   stripeSignatureValid,
 } from '../src/lib/server/payments';
@@ -66,6 +67,8 @@ const KEYS = [
   'ESEWA_PRODUCT_CODE',
   'ESEWA_SECRET_KEY',
   'KHALTI_SECRET_KEY',
+  'RAZORPAY_KEY_ID',
+  'RAZORPAY_KEY_SECRET',
 ];
 beforeAll(async () => {
   const temp = await mkdtemp(join(tmpdir(), 'yogilib-pay-'));
@@ -85,7 +88,14 @@ function configure() {
   process.env.ESEWA_PRODUCT_CODE = 'EPAYTEST';
   process.env.ESEWA_SECRET_KEY = '8gBm/:&EnhH.1/q';
   process.env.KHALTI_SECRET_KEY = 'test_khalti';
+  process.env.RAZORPAY_KEY_ID = 'rzp_test_id';
+  process.env.RAZORPAY_KEY_SECRET = 'rzp_secret';
 }
+const age = async (id: string, minutes: number) =>
+  (await database()).query(
+    `UPDATE contributions SET created_at=now() - ($2::int * interval '1 minute') WHERE id=$1`,
+    [id, minutes],
+  );
 
 describe('Signatures', () => {
   it('signs eSewa fields as "name=value,..." in signed_field_names order', () => {
@@ -282,6 +292,112 @@ describe('Contributions', () => {
     );
     expect(r.status).toBe(200);
     expect(await status(id)).toBe('paid');
+  });
+  it('completes Razorpay UPI only with a valid signature and a paid link for the stored amount', async () => {
+    configure();
+    const sent: any[] = [];
+    let link: any = {};
+    setPaymentFetch((async (u: string, o: any = {}) => {
+      sent.push({
+        u,
+        method: o.method || 'GET',
+        headers: o.headers,
+        body: o.body && JSON.parse(o.body),
+      });
+      if (o.method === 'POST')
+        return reply({ id: 'plink_1', short_url: 'https://rzp.io/i/abc' });
+      return reply(link);
+    }) as any);
+    expect(
+      (await call('support')).data.providers.map((p: any) => p.id),
+    ).toContain('razorpay');
+    const start = await call('support', 'POST', {
+      provider: 'razorpay',
+      amount: 300,
+    });
+    expect(start.data.redirect).toBe('https://rzp.io/i/abc');
+    const body = sent[0].body;
+    expect(body).toMatchObject({
+      amount: 30000,
+      currency: 'INR',
+      callback_method: 'get',
+    });
+    expect(sent[0].headers.Authorization).toBe(
+      'Basic ' + Buffer.from('rzp_test_id:rzp_secret').toString('base64'),
+    );
+    const id = body.reference_id;
+    const back = (sig?: string, linkId = 'plink_1') => {
+      const s =
+        sig ?? razorpayLinkSignature(linkId, id, 'paid', 'pay_1', 'rzp_secret');
+      return `support/razorpay/return?ref=${id}&razorpay_payment_id=pay_1&razorpay_payment_link_id=${linkId}&razorpay_payment_link_reference_id=${id}&razorpay_payment_link_status=paid&razorpay_signature=${s}`;
+    };
+    // Forged signature: refused without asking Razorpay, and the record stays pending.
+    sent.length = 0;
+    expect((await call(back('00'.repeat(32)))).location).toContain(
+      'result=failed',
+    );
+    expect(sent).toHaveLength(0);
+    expect(await status(id)).toBe('pending');
+    // Signed, but Razorpay has not seen payment yet: still pending.
+    link = {
+      id: 'plink_1',
+      status: 'created',
+      amount_paid: 0,
+      currency: 'INR',
+      reference_id: id,
+    };
+    expect((await call(back())).location).toContain('result=pending');
+    expect(sent[0].u).toBe('https://api.razorpay.com/v1/payment_links/plink_1');
+    expect(await status(id)).toBe('pending');
+    link = { ...link, status: 'paid', amount_paid: 30000 };
+    expect((await call(back())).location).toContain('result=thanks');
+    expect(await status(id)).toBe('paid');
+  });
+  it('reconciles stale pending contributions with the providers', async () => {
+    configure();
+    const db = await database();
+    setPaymentFetch((async (u: string) => {
+      if (u.endsWith('initiate/'))
+        return reply({
+          pidx: 'PX9',
+          payment_url: 'https://test-pay.khalti.com/?pidx=PX9',
+        });
+      if (u.includes('checkout/sessions'))
+        return reply({ id: 'cs_9', url: 'https://checkout.stripe.com/c/cs_9' });
+      return reply({});
+    }) as any);
+    await call('support', 'POST', { provider: 'khalti', amount: 100 });
+    await call('support', 'POST', { provider: 'stripe', amount: 5 });
+    await call('support', 'POST', { provider: 'esewa', amount: 50 });
+    const ids = Object.fromEntries(
+      (
+        await db.query(
+          `SELECT provider,id FROM contributions WHERE status='pending' AND (provider_ref IN ('PX9','cs_9') OR provider='esewa')`,
+        )
+      ).rows.map((r: any) => [r.provider, r.id]),
+    );
+    expect(Object.keys(ids).sort()).toEqual(['esewa', 'khalti', 'stripe']);
+    // Fresh payments are left alone.
+    expect(
+      (await call('support/reconcile', 'POST', {}, 'admin')).data.checked,
+    ).toBe(0);
+    for (const id of Object.values(ids)) await age(id as string, 30);
+    await age(ids.esewa, 60 * 72); // older than the expiry window
+    setPaymentFetch((async (u: string) => {
+      if (u.includes('lookup'))
+        return reply({ status: 'Completed', total_amount: 10000 });
+      if (u.includes('checkout/sessions/cs_9'))
+        return reply({ id: 'cs_9', status: 'open', payment_status: 'unpaid' });
+      return reply({ status: 'NOT_FOUND' });
+    }) as any);
+    expect((await call('support/reconcile', 'POST', {}, 'viewer')).status).toBe(
+      403,
+    );
+    const r = await call('support/reconcile', 'POST', {}, 'admin');
+    expect(r.data).toMatchObject({ paid: 1, failed: 1, pending: 1 });
+    expect(await status(ids.khalti)).toBe('paid');
+    expect(await status(ids.stripe)).toBe('pending');
+    expect(await status(ids.esewa)).toBe('failed');
   });
   it('shows the contribution ledger to admins only', async () => {
     expect(

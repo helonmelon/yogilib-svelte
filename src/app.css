@@ -79,6 +79,7 @@
   --shadow: 0 1px 2px rgb(88 51 26 / 5%), 0 6px 20px rgb(88 51 26 / 7%);
   --shadow-lg: 0 2px 6px rgb(88 51 26 / 5%), 0 18px 48px rgb(88 51 26 / 10%);
   --ring: 0 0 0 3px rgb(168 66 23 / 18%);
+  --scrim: rgb(48 27 17 / 42%);
   --serif: Labrada, Georgia, Hind, serif;
   --radius-sm: 8px;
   --radius: 12px;
@@ -145,6 +146,7 @@
     --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 20px rgb(0 0 0 / 28%);
     --shadow-lg: 0 2px 6px rgb(0 0 0 / 30%), 0 18px 48px rgb(0 0 0 / 40%);
     --ring: 0 0 0 3px rgb(234 160 78 / 28%);
+    --scrim: rgb(0 0 0 / 58%);
   }
 }
 :root[data-theme='dark'] {
@@ -202,6 +204,7 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 20px rgb(0 0 0 / 28%);
   --shadow-lg: 0 2px 6px rgb(0 0 0 / 30%), 0 18px 48px rgb(0 0 0 / 40%);
   --ring: 0 0 0 3px rgb(234 160 78 / 28%);
+  --scrim: rgb(0 0 0 / 58%);
 }
 * {
   box-sizing: border-box;
@@ -2927,19 +2930,82 @@ main[aria-busy='true'] {
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(48 27 17 / 48%);
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: fade-in 160ms var(--ease);
 }
 .modal-card {
-  width: min(100%, 30rem);
-  max-width: 30rem;
-  padding: 1.5rem;
+  width: min(100%, 26rem);
+  padding: 1.6rem 1.6rem 1.35rem;
   border-radius: var(--radius-lg);
-  background: var(--paper, #fffaf1);
-  border: 1px solid var(--line, #d8c7a8);
-  box-shadow: 0 1rem 3rem rgb(48 27 17 / 25%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lg);
+  animation: modal-in 220ms var(--ease);
 }
-.modal-card h2 { margin-top: 0; }
-.modal-actions { display: flex; justify-content: flex-end; gap: .75rem; margin-top: 1.5rem; }
+.modal-card:focus {
+  outline: none;
+}
+.modal-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.modal-icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.modal-card h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.35rem;
+}
+.modal-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+button.danger.solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--surface);
+}
+button.danger.solid:hover {
+  background: color-mix(in srgb, var(--danger) 86%, var(--ink));
+  border-color: transparent;
+  color: var(--surface);
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@media (max-width: 480px) {
+  .modal-backdrop {
+    place-items: end stretch;
+    padding: 0.75rem;
+  }
+  .modal-actions > * {
+    flex: 1;
+  }
+}
 
 ::highlight(yogilib-notes) {
   background: var(--hl-note);
@@ -2976,4 +3042,154 @@ main[aria-busy='true'] {
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Dashboard: one compact management list instead of reading cards. */
+.is-admin .document-list {
+  gap: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.is-admin .document-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.is-admin .document-row + .document-row {
+  border-top: 1px solid var(--line);
+}
+.is-admin .document-row:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--surface-warm);
+}
+.is-admin .document-row:active {
+  transform: none;
+  background: var(--hover-bg);
+}
+.is-admin .document-row:hover .document-symbol {
+  transform: none;
+}
+.is-admin .document-symbol {
+  width: 40px;
+  min-width: 40px;
+  height: 54px;
+  gap: 0;
+  padding: 0 0.1rem 0 0.3rem;
+  border-radius: 3px 6px 6px 3px;
+}
+.is-admin .cover-mark {
+  font-size: 0.56rem;
+}
+.is-admin .cover-rule,
+.is-admin .cover-lang,
+.is-admin .document-summary .description {
+  display: none;
+}
+.is-admin .document-summary .eyebrow {
+  font-size: 0.62rem;
+  line-height: 1.6;
+}
+.is-admin .document-summary h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+.is-admin .document-summary .english-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.86rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.is-admin .document-summary small {
+  display: block;
+  margin-top: 0.1rem;
+}
+.is-admin .document-actions {
+  flex: 0 0 auto;
+  order: 0;
+  width: auto;
+  margin-left: auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+.is-admin .document-actions > * {
+  min-height: 2.2rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+}
+.document-actions svg,
+.upload-cta svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.upload-cta {
+  min-height: 2.4rem;
+  padding: 0.45rem 1rem 0.45rem 0.85rem;
+}
+/* Destructive bulk action lives apart from everyday tools. */
+.danger-zone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  width: min(1056px, calc(100% - 4rem));
+  margin: -1rem auto 3.5rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px dashed var(--danger-line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--danger-soft) 50%, transparent);
+}
+.danger-zone h2 {
+  margin: 0 0 0.15rem;
+  color: var(--danger);
+  font-size: 1.05rem;
+}
+.danger-zone p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.danger-zone button {
+  flex: 0 0 auto;
+}
+@media (max-width: 700px) {
+  .is-admin .document-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.6rem 0.85rem;
+    padding: 0.85rem 0.9rem;
+  }
+  .is-admin .document-summary {
+    flex-basis: calc(100% - 40px - 0.85rem);
+  }
+  .is-admin .document-actions {
+    order: 3;
+    width: calc(100% - 40px - 0.85rem);
+    margin-left: calc(40px + 0.85rem);
+  }
+  .is-admin .document-actions > * {
+    flex: 1;
+  }
+  .danger-zone {
+    flex-direction: column;
+    align-items: stretch;
+    width: calc(100% - 2rem);
+    margin-top: -0.5rem;
+  }
 }

@@ -158,6 +158,15 @@ const added: Record<string, string> = {
   words: 'शब्द',
   'Choose a PDF, PNG, JPEG or WebP file.': 'PDF, PNG, JPEG वा WebP फाइल छान्नुहोस्।',
   'The file is larger than 50 MB.': 'फाइल ५० MB भन्दा ठूलो छ।',
+  'Danger zone': 'जोखिमपूर्ण कार्य',
+  'Deleting…': 'मेटाउँदैछ…',
+  'Delete all documents': 'सबै कागजात मेटाउनुहोस्',
+  'Delete all documents?': 'सबै कागजात मेटाउने?',
+  'Every document, note, revision, and reading position will be permanently deleted.':
+    'सबै कागजात, टिप्पणी, संशोधन र पढेको स्थान स्थायी रूपमा मेटिनेछन्।',
+  'Delete document?': 'कागजात मेटाउने?',
+  'This document will be permanently deleted. This cannot be undone.':
+    'यो कागजात स्थायी रूपमा मेटिनेछ। यसलाई फिर्ता ल्याउन सकिँदैन।',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

@@ -3,6 +3,8 @@
   import { goto } from '$app/navigation';
   import { api } from '$lib/client/api';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+  import { t } from '$lib/i18n';
+  import { categories } from '$lib/types';
   let { data } = $props();
   let busy = $state(false);
   let error = $state('');
@@ -28,11 +30,24 @@
 {#if error}<p class="error dashboard-error" role="alert">{error}</p>{/if}
 <ArchiveList {data} admin>
   {#snippet actions()}
-    <button class="danger" disabled={busy} onclick={deleteAll}>
-      {busy ? 'Deleting…' : 'Delete all documents'}
-    </button>
+    <a class="button primary upload-cta" href="/upload"
+      ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
+      >{$t('Upload document')}</a
+    >
   {/snippet}
 </ArchiveList>
+{#if data.total > 0 || data.query || data.category !== categories[0]}<section
+    class="danger-zone"
+    aria-labelledby="danger-zone-title"
+  >
+    <div>
+      <h2 id="danger-zone-title">{$t('Danger zone')}</h2>
+      <p>{$t('Every document, note, revision, and reading position will be permanently deleted.')}</p>
+    </div>
+    <button class="danger" disabled={busy} onclick={deleteAll}>
+      {busy ? $t('Deleting…') : $t('Delete all documents')}
+    </button>
+  </section>{/if}
 <ConfirmDialog
   open={confirmAll}
   title="Delete all documents?"

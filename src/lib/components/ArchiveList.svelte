@@ -78,7 +78,7 @@
 {#snippet marked(text: string)}{#if searching}{#each markParts(text, data.query) as part}{#if part.hit}<mark
         >{part.text}</mark
       >{:else}{part.text}{/if}{/each}{:else}{text}{/if}{/snippet}
-<section class="archive" class:has-hero={hero}>
+<section class="archive" class:has-hero={hero} class:is-admin={admin}>
   {#if hero}<header class="home-hero">
       <div class="hero-text">
         <p class="hero-kicker" lang="ne">
@@ -105,7 +105,7 @@
           <span class="eyebrow">{$t('Search results')}</span>
           <h1 class="search-title">“{data.query}”</h1>
         </div>{:else}<div>
-          <span class="eyebrow">YOGILIB / COLLECTION</span>
+          <span class="eyebrow">{admin ? $t('Manage the whole archive') : 'YOGILIB / COLLECTION'}</span>
           <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
         </div>{/if}
       <div class="heading-side">
@@ -141,7 +141,7 @@
             <a href={docHref(doc.id)}>{@render marked(doc.title_np || doc.title)}</a>
           </h2>
           {#if doc.title_np}<p class="english-title">{@render marked(doc.title)}</p>{/if}
-          <p>{@render marked(doc.description || '')}</p>
+          <p class="description">{@render marked(doc.description || '')}</p>
           {#if searching && doc.match}<blockquote class="search-match">
               <span class="match-label">{$t('In the text')}</span>
               {@render marked(doc.match)}
@@ -152,12 +152,18 @@
           >
         </div>
         {#if admin}<div class="document-actions">
-            <a class="button" href={`/document/${doc.id}/edit`}>{$t('Edit')}</a>
-            <button
+            <a class="button" href={`/document/${doc.id}/edit`}
+              ><svg viewBox="0 0 24 24" aria-hidden="true"
+                ><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg
+              >{$t('Edit')}</a
+            ><button
               class="danger"
               disabled={deleting === doc.id}
               onclick={() => deleteDocument(doc.id)}
-            >{deleting === doc.id ? 'Deleting…' : $t('Delete')}</button>
+              ><svg viewBox="0 0 24 24" aria-hidden="true"
+                ><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg
+              >{deleting === doc.id ? $t('Deleting…') : $t('Delete')}</button
+            >
           </div>{/if}
       </article>{:else}{#if data.query}<EmptyState
           icon="search"

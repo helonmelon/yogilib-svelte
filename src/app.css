@@ -1800,26 +1800,263 @@ html[lang='ne'] .home-hero h1 {
   border-top: 1px solid var(--line);
   padding-top: 1.5rem;
 }
-.notes > h2 {
-  margin-top: 0;
+.notes-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-bottom: 1rem;
 }
-.notes > p {
-  font-size: 0.88rem;
+.notes-head h2 {
+  margin: 0;
+}
+.notes-private {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+  color: var(--muted-2);
+  font-size: 0.8rem;
+}
+.notes-private svg,
+.note-composer svg,
+.note-actions svg,
+.notes-signin-icon svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Composer: the selection becomes a quote; the note field follows it. */
+.note-composer {
+  padding: 0.9rem 1rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface-warm);
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    box-shadow 200ms var(--ease);
+}
+.note-composer.ready {
+  border-style: solid;
+  border-color: var(--line-hover);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.composer-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--eyebrow);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+html[lang='ne'] .composer-label {
+  letter-spacing: 0;
+}
+.composer-quote {
+  position: relative;
+}
+.composer-quote textarea {
+  display: block;
+  min-height: 0;
+  padding: 0.35rem 2.4rem 0.35rem 0.85rem;
+  border: 0;
+  border-left: 3px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 1rem;
+  line-height: 1.6;
+  resize: none;
+  field-sizing: content;
+  max-height: 9.6em;
+}
+.composer-quote textarea::placeholder {
+  color: var(--muted);
+  font-family: Hind, system-ui, sans-serif;
+  font-size: 0.92rem;
+}
+.composer-quote textarea:focus {
+  box-shadow: none;
+  outline: none;
+  border-left-color: var(--accent);
+}
+.note-composer.ready .composer-quote textarea {
+  border-left-color: var(--saffron);
+}
+.composer-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border-radius: 50%;
   color: var(--muted);
 }
+.composer-more {
+  margin-top: 0.8rem;
+  animation: composer-in 200ms var(--ease);
+}
+.composer-more textarea {
+  display: block;
+  min-height: 0;
+  resize: vertical;
+  field-sizing: content;
+  min-height: 3.2rem;
+  font-size: 0.95rem;
+}
+.composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.65rem;
+}
+@keyframes composer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+/* Saved notes */
+.note-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
 .note-card {
-  margin-top: 1rem;
-  background: var(--cream);
-  padding: 1rem 1.1rem;
-  border-left: 3px solid var(--saffron);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  position: relative;
+  padding: 0.9rem 1rem 0.55rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition:
+    border-color var(--fast) var(--ease),
+    box-shadow 200ms var(--ease);
+}
+.note-card::before {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  bottom: 0.9rem;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--saffron);
+}
+.note-card:hover {
+  border-color: var(--line-hover);
+  box-shadow: var(--shadow-sm);
 }
 .note-card blockquote {
-  margin: 0.3rem 0;
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   font-family: var(--serif);
+  line-height: 1.65;
 }
-.note-card button {
-  margin-right: 0.5rem;
+.note-text {
+  margin: 0.45rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  white-space: pre-wrap;
+}
+.note-kind {
+  display: inline-block;
+  margin-top: 0.45rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  margin-top: 0.3rem;
+}
+.note-actions button {
+  min-height: 2rem;
+  padding: 0.25rem 0.6rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.note-actions button:hover {
+  color: var(--brown);
+}
+.note-actions button.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.notes-empty {
+  margin: 0.9rem 0 0;
+  color: var(--muted-2);
+  font-size: 0.86rem;
+}
+.notes-signin {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface-warm);
+}
+.notes-signin strong {
+  display: block;
+  color: var(--brown);
+}
+.notes-signin p {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.notes-signin .button {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.notes-signin-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+@media (max-width: 560px) {
+  .notes-private {
+    width: 100%;
+    margin-left: 0;
+  }
+  .notes-signin {
+    flex-wrap: wrap;
+  }
+  .notes-signin > div {
+    flex: 1 1 calc(100% - 3.5rem);
+  }
+  .notes-signin .button {
+    width: 100%;
+  }
+  .composer-actions .primary {
+    width: 100%;
+  }
 }
 .revisions details {
   padding: 1rem 0;

@@ -159,6 +159,13 @@ const added: Record<string, string> = {
   'Choose a PDF, PNG, JPEG or WebP file.': 'PDF, PNG, JPEG वा WebP फाइल छान्नुहोस्।',
   'The file is larger than 50 MB.': 'फाइल ५० MB भन्दा ठूलो छ।',
   'Danger zone': 'जोखिमपूर्ण कार्य',
+  'Only you can see these': 'तपाईं मात्र देख्न सक्नुहुन्छ',
+  'Select a passage in the text to highlight it or add a note.':
+    'चिन्ह लगाउन वा टिप्पणी थप्न पाठको कुनै अंश छान्नुहोस्।',
+  'Clear selection': 'छनोट हटाउनुहोस्',
+  'Save highlight': 'चिन्ह सुरक्षित गर्नुहोस्',
+  Highlight: 'चिन्ह',
+  'No notes on this work yet.': 'यो कृतिमा अहिलेसम्म टिप्पणी छैन।',
   'Deleting…': 'मेटाउँदैछ…',
   'Delete all documents': 'सबै कागजात मेटाउनुहोस्',
   'Delete all documents?': 'सबै कागजात मेटाउने?',

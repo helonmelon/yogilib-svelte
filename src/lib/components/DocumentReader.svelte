@@ -226,6 +226,8 @@
     try {
       await addNote(user.id, doc.id, quote, note);
       note = '';
+      quote = '';
+      getSelection()?.removeAllRanges();
       message = 'Saved on this device. Syncing when connected.';
       await refreshNotes();
       try {
@@ -529,37 +531,89 @@
             >{/if}
         </div>{/if}
     </div>
-    <section class="notes">
-      <h2>{$t('Private notes')}</h2>
-      {#if user}<p>
-          {$t(
-            'Select a passage in the text, then save a highlight or add a note. Notes are private to your account.',
-          )}
-        </p>
-        <label
-          >{$t('Selected passage')}<textarea
-            bind:value={quote}
-            maxlength="10000"
-            rows="2"></textarea></label
-        ><label
-          >{$t('Add an optional note')}<textarea
-            bind:value={note}
-            maxlength="5000"
-            rows="3"></textarea></label
-        ><button
-          class="primary"
-          disabled={busy || !quote.trim()}
-          onclick={saveNote}>{$t('Save highlight / note')}</button
-        >{#each notes as n}<div class="note-card">
-            <blockquote>{n.quote}</blockquote>
-            <p>{n.note}</p>
-            <button
-              onclick={() => {
-                query = n.quote;
-                find();
-              }}>{$t('Find passage')}</button
-            ><button onclick={() => removeNote(n)}>{$t('Delete')}</button>
-          </div>{/each}{:else}<a href="/login">{$t('Sign in')}</a>{/if}
+    <section class="notes" aria-labelledby="notes-title">
+      <header class="notes-head">
+        <h2 id="notes-title">{$t('Private notes')}</h2>
+        {#if user && notes.length}<span class="count">{notes.length}</span>{/if}
+        {#if user}<span class="notes-private"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"
+            ><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+          >{$t('Only you can see these')}</span
+          >{/if}
+      </header>
+      {#if user}<div class="note-composer" class:ready={!!quote.trim()}>
+          <label class="composer-label" for="note-quote">{$t('Selected passage')}</label>
+          <div class="composer-quote">
+            <textarea
+              id="note-quote"
+              bind:value={quote}
+              maxlength="10000"
+              rows="2"
+              placeholder={$t('Select a passage in the text to highlight it or add a note.')}
+            ></textarea>{#if quote.trim()}<button
+                type="button"
+                class="quiet composer-clear"
+                aria-label={$t('Clear selection')}
+                onclick={() => {
+                  quote = '';
+                  getSelection()?.removeAllRanges();
+                }}
+                ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg
+                ></button
+              >{/if}
+          </div>
+          {#if quote.trim()}<div class="composer-more">
+              <label class="sr-only" for="note-text">{$t('Add an optional note')}</label>
+              <textarea
+                id="note-text"
+                bind:value={note}
+                maxlength="5000"
+                rows="2"
+                placeholder={$t('Add an optional note')}
+              ></textarea>
+              <div class="composer-actions">
+                <button class="primary" disabled={busy} onclick={saveNote}
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"
+                    ><path d="M6 4h12v17l-6-4-6 4V4Z" /></svg
+                  >{$t(note.trim() ? 'Save note' : 'Save highlight')}</button
+                >
+              </div>
+            </div>{/if}
+        </div>
+        {#if notes.length}<ul class="note-list">
+            {#each notes as n (n.id || n.client_key || n.quote)}<li class="note-card">
+                <blockquote>{n.quote}</blockquote>
+                {#if n.note}<p class="note-text">{n.note}</p>{:else}<span class="note-kind"
+                    >{$t('Highlight')}</span
+                  >{/if}
+                <div class="note-actions">
+                  <button
+                    class="quiet"
+                    onclick={() => {
+                      query = n.quote;
+                      find();
+                    }}
+                    ><svg viewBox="0 0 24 24" aria-hidden="true"
+                      ><circle cx="11" cy="11" r="6" /><path d="m20 20-4.2-4.2" /></svg
+                    >{$t('Find passage')}</button
+                  ><button class="quiet danger" onclick={() => removeNote(n)}
+                    ><svg viewBox="0 0 24 24" aria-hidden="true"
+                      ><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg
+                    >{$t('Delete')}</button
+                  >
+                </div>
+              </li>{/each}
+          </ul>{:else}<p class="notes-empty">{$t('No notes on this work yet.')}</p>{/if}
+      {:else}<div class="notes-signin">
+          <span class="notes-signin-icon" aria-hidden="true"
+            ><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4V4Z" /></svg></span
+          >
+          <div>
+            <strong>{$t('Keep private notes and highlights')}</strong>
+            <p>{$t('Sign in to keep private notes and pick up where you left off.')}</p>
+          </div>
+          <a class="button primary" href="/login">{$t('Sign in')}</a>
+        </div>{/if}
     </section>
     {#if user?.role === 'admin'}<section class="revisions">
         <button onclick={loadHistory} aria-expanded={historyOpen}

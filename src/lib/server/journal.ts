@@ -6,7 +6,7 @@
 // deleted document can be recovered from its final snapshot.
 import { createHash } from 'node:crypto';
 import type { DB } from './db';
-import { Failure, documentRow, fields, version } from './archive';
+import { Failure, documentRow, fields, getDocument, version } from './archive';
 import type { User } from '../types';
 
 export const GENESIS = '0'.repeat(64);
@@ -270,4 +270,59 @@ export async function recoverDocument(db: DB, seq: string, user: User) {
     await record(tx, 'recover', inserted.rows[0], user);
     return documentRow(inserted.rows[0]);
   });
+}
+
+export type Pinned = {
+  version: string;
+  // When this exact text entered the archive (journal time), if known.
+  at: string | null;
+  current: boolean;
+  current_version: string;
+};
+
+// A citation names one exact text forever, like a path in Urbit's scry
+// namespace: /document/<id>@<version> resolves to the document as it was when
+// its content hashed to <version>, read back from the journal snapshot.
+// Deleted documents are not served, so removal (for example on request of a
+// rights holder) also withdraws their old versions from public view.
+export async function pinnedDocument(db: DB, id: string, wanted: string) {
+  if (!/^[a-f0-9]{24}$/.test(wanted))
+    throw new Failure(404, 'Version not found');
+  const live = await getDocument(db, id);
+  const current = version(live);
+  let at: string | null = null;
+  let snapshot: Record<string, any> | null = null;
+  if (await journalEnabled(db)) {
+    let before: string | null = null;
+    // Newest first: the latest time this text was recorded is when the
+    // version a reader saw was last confirmed.
+    search: while (true) {
+      const r: { rows: Record<string, any>[] } = await db.query(
+        `SELECT seq::text AS seq,entry,snapshot FROM archive_journal WHERE document_id=$1 ${before ? 'AND seq<$2' : ''} ORDER BY seq DESC LIMIT 200`,
+        before ? [id, before] : [id],
+      );
+      if (!r.rows.length) break;
+      for (const x of r.rows) {
+        const e = JSON.parse(x.entry);
+        if (e.summary?.version === wanted && x.snapshot) {
+          at = e.at;
+          snapshot = JSON.parse(x.snapshot);
+          break search;
+        }
+      }
+      before = r.rows[r.rows.length - 1].seq;
+    }
+  }
+  if (wanted === current)
+    return {
+      doc: documentRow(live),
+      pinned: { version: current, at, current: true, current_version: current },
+    };
+  if (!snapshot || version(snapshot) !== wanted)
+    throw new Failure(404, 'This version is not in the archive journal');
+  return {
+    // The original scan is the same file; only the text and details change.
+    doc: documentRow({ ...snapshot, id, file_path: live.file_path }),
+    pinned: { version: wanted, at, current: false, current_version: current },
+  };
 }

@@ -8,29 +8,30 @@ Preserve the compact saffron, temple-brown and cream visual language. Translate 
 
 ## Code map
 
-| Location                                   | Responsibility                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------ |
-| `src/routes/`                              | SvelteKit pages, layouts and HTTP routes                           |
-| `src/routes/api/[...path]/+server.ts`      | Shared JSON API dispatch                                           |
-| `src/lib/server/api.ts`                    | Request validation and permission boundaries                       |
-| `src/lib/server/db.ts`                     | PostgreSQL/PGlite adapters and explicit migrations                 |
-| `src/lib/server/archive.ts`                | Search, sanitized rendering, revisions and document changes        |
-| `src/lib/server/journal.ts`                | Append-only, hash-chained journal: record, verify, replay, recover |
-| `src/lib/server/pier.ts`                   | Verifiable pier directory and capsule exports of the archive       |
-| `src/lib/server/ai.ts`                     | Optional AI reading aids through the Claude API (`docs/ai.md`)     |
-| `src/lib/server/payments.ts`               | Optional contributions: Stripe, eSewa, Khalti (`docs/payments.md`) |
-| `src/hooks.server.ts`                      | Origin checks, security headers, optional preview password         |
-| `src/lib/server/auth.ts`                   | Existing bcrypt passwords and revocable, hashed sessions           |
-| `src/lib/server/storage.ts`                | Validated originals, local/S3 storage and byte ranges              |
-| `src/lib/client/offline.ts`                | Local private-note cache and sync outbox                           |
-| `src/lib/components/DocumentReader.svelte` | Document tools, notes, history and progress                        |
-| `src/lib/components/DocumentEditor.svelte` | Lazy-loaded Quill, source editing and conversion                   |
-| `src/lib/content/`                         | Development sample document and retired page content               |
-| `src/lib/converters/`                      | Preeti and ITRANS converters                                       |
-| `src/lib/ocr/`, `OcrPanel.svelte`          | On-device sanoOCR for the upload page                              |
-| `src/offline/`                             | Small standalone browser cold-start offline reader                 |
-| `migrations/NNN-*.sql`                     | Additive schema: 001 platform, 002 journal, 003 contributions      |
-| `android/`, `ios/`                         | Native Capacitor project scaffolds                                 |
+| Location                                   | Responsibility                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------- |
+| `src/routes/`                              | SvelteKit pages, layouts and HTTP routes                            |
+| `src/routes/api/[...path]/+server.ts`      | Shared JSON API dispatch                                            |
+| `src/lib/server/api.ts`                    | Request validation and permission boundaries                        |
+| `src/lib/server/db.ts`                     | PostgreSQL/PGlite adapters and explicit migrations                  |
+| `src/lib/server/archive.ts`                | Search, sanitized rendering, revisions and document changes         |
+| `src/lib/server/journal.ts`                | Append-only, hash-chained journal: record, verify, replay, recover  |
+| `src/lib/server/pier.ts`                   | Verifiable pier directory and capsule exports of the archive        |
+| `src/lib/server/boot.ts`                   | Boot an empty archive from a pier or capsule, replaying its journal |
+| `src/lib/server/ai.ts`                     | Optional AI reading aids through the Claude API (`docs/ai.md`)      |
+| `src/lib/server/payments.ts`               | Optional contributions: Stripe, eSewa, Khalti (`docs/payments.md`)  |
+| `src/hooks.server.ts`                      | Origin checks, security headers, optional preview password          |
+| `src/lib/server/auth.ts`                   | Existing bcrypt passwords and revocable, hashed sessions            |
+| `src/lib/server/storage.ts`                | Validated originals, local/S3 storage and byte ranges               |
+| `src/lib/client/offline.ts`                | Local private-note cache and sync outbox                            |
+| `src/lib/components/DocumentReader.svelte` | Document tools, notes, history and progress                         |
+| `src/lib/components/DocumentEditor.svelte` | Lazy-loaded Quill, source editing and conversion                    |
+| `src/lib/content/`                         | Development sample document and retired page content                |
+| `src/lib/converters/`                      | Preeti and ITRANS converters                                        |
+| `src/lib/ocr/`, `OcrPanel.svelte`          | On-device sanoOCR for the upload page                               |
+| `src/offline/`                             | Small standalone browser cold-start offline reader                  |
+| `migrations/NNN-*.sql`                     | Additive schema: 001 platform, 002 journal, 003 contributions       |
+| `android/`, `ios/`                         | Native Capacitor project scaffolds                                  |
 
 ## Runtime and data flow
 
@@ -47,6 +48,8 @@ Every create, edit, restore, delete, recovery and adoption is appended to `archi
 - `/changes` lists recent changes publicly (titles and actions, never who made them). Admins can recover a deleted document under its original ID from its latest deletion entry; the original file is not restored.
 - `GET /api/journal/verify` (admin) recomputes the chain, then replays it and reports documents that match, were changed outside the journal, are missing without a deletion entry, or predate the journal. `POST /api/journal/adopt` records the last group once, after migration.
 - `GET /api/journal/export` (admin) downloads a capsule: documents, revisions and the journal, without accounts, sessions, notes or reading progress. `npm run pier -- export <dir>` writes the same plus every original, content-addressed. `npm run pier -- verify <dir|capsule.json>` checks either offline.
+- `npm run pier -- import <dir|capsule.json> --home <new-dir>` boots a new archive from either one into a fresh PGlite data directory (`<new-dir>/pg`, `<new-dir>/originals`). It verifies the source, refuses any target that already has documents, revisions or journal entries, writes rows back under their original IDs and the journal byte for byte, then replays the journal inside the same transaction and rolls back unless it reproduces every document and ends at the source's head. Imported originals are stored under their SHA-256 and are never removed by a later delete. Importing into `DATABASE_URL` instead needs `YOGILIB_ALLOW_IMPORT=1` and an empty, already migrated database.
+- `GET /api/documents/:id/at/:version` (public) returns the document as it was when its content hashed to `version`, read from the journal snapshot. `/document/:id@:version` renders it with a notice and a link to the current text; every reading page has a **Cite this work** box (permanent link, APA, Chicago, BibTeX). Deleted documents are not served at any version. Versions from before a document entered the journal resolve only after an admin runs **adopt**, and only from then on.
 - `GET /api/me/export` gives any signed-in reader their own notes and reading positions.
 - The dashboard "Preservation" panel exposes verify, adopt and the backup download.
 - Until an external database has run migration 002, changes still work and are simply not journaled.

@@ -1,6 +1,6 @@
 # Yogilib vision: a time capsule that outlives its servers
 
-Status: direction document, updated for version 0.5.0 (2026-12-06). It describes where Yogilib is going and in what order; each stage says what 0.5 already has. For the current system see `architecture.md` and `projectmap.md`.
+Status: direction document, updated for version 0.5.0 (2026-12-06; pinned citations and boot-from-pier added 2026-12-10). It describes where Yogilib is going and in what order; each stage says what 0.5 already has. For the current system see `architecture.md` and `projectmap.md`.
 
 ## 1. What Yogilib is for
 
@@ -20,16 +20,16 @@ Urbit is a clean-slate personal server: a small, deterministic operating system 
 
 > Note: this document draws on the published Urbit design (event log, Arvo, Clay, scry namespace, Azimuth identity, Vere). docs.urbit.org could not be reached from the automated session that wrote it. Re-check the specific claims against the current Urbit documentation when convenient.
 
-| Urbit principle                                | What it means there                                                                                   | What it means for Yogilib                                                                                                                                                                                                    |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **State is a function of the event log**       | Arvo's state is the result of replaying an append-only log of events. Snapshots only speed things up. | The archive journal (`archive_journal`): every create, edit, restore, delete and recovery is an immutable entry with the document's full state. The `documents` table can be checked by replaying the journal. **In 0.5.**   |
-| **Determinism**                                | The same events always produce the same state.                                                        | Events carry the full resulting document state and are hashed in canonical (key-sorted) JSON. A replay on any machine gives the same answer.                                                                                 |
-| **Referentially transparent namespace (scry)** | `/ship/desk/case/path`: one path names exactly one value forever.                                     | Planned citation URLs `/document/:id@:version` that always return those exact bytes. The current `version` hash already names a document's content.                                                                          |
-| **Revision-controlled filesystem (Clay)**      | Every file version is kept and addressable.                                                           | Revisions plus journal entries. Piers already store originals by SHA-256. Planned: content-addressed storage of live originals (sha256 file names), so an original can never be changed in place.                            |
-| **Small, frozen core**                         | The Nock core is tiny and meant to stop changing. Everything else is built on top of it.              | Keep a small, stable "kernel" (journal, documents, storage, auth) with additive migrations only. Features such as AI, payments and onboarding are modules around the kernel. They can break without touching preserved data. |
-| **Personal server, you own your data**         | Your ship is yours, and you can move it to another host.                                              | Piers (`npm run pier`) and capsule downloads (`/api/journal/export`): self-describing copies of every document, revision and journal entry, verifiable offline. **In 0.5.** Import into a new mirror is planned (stage 6).   |
-| **Runs as one process on bare Unix**           | Vere is one binary with an event log on local disk. No cloud services are required.                   | The bare-Linux target (section 5): one Node process, a local Postgres/PGlite data directory and an originals directory. It starts from systemd, with no managed services.                                                    |
-| **Stable identity**                            | Azimuth identities are permanent and portable.                                                        | Permanent document IDs (already kept). Later, signed exports with an archive key, so mirrors can prove a capsule came from Yogilib.                                                                                          |
+| Urbit principle                                | What it means there                                                                                   | What it means for Yogilib                                                                                                                                                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **State is a function of the event log**       | Arvo's state is the result of replaying an append-only log of events. Snapshots only speed things up. | The archive journal (`archive_journal`): every create, edit, restore, delete and recovery is an immutable entry with the document's full state. The `documents` table can be checked by replaying the journal. **In 0.5.**           |
+| **Determinism**                                | The same events always produce the same state.                                                        | Events carry the full resulting document state and are hashed in canonical (key-sorted) JSON. A replay on any machine gives the same answer.                                                                                         |
+| **Referentially transparent namespace (scry)** | `/ship/desk/case/path`: one path names exactly one value forever.                                     | Citation URLs `/document/:id@:version` return that exact text from the journal, with a "cite this" box. **In 0.5 (since 2026-12-10).**                                                                                               |
+| **Revision-controlled filesystem (Clay)**      | Every file version is kept and addressable.                                                           | Revisions plus journal entries. Piers already store originals by SHA-256. Planned: content-addressed storage of live originals (sha256 file names), so an original can never be changed in place.                                    |
+| **Small, frozen core**                         | The Nock core is tiny and meant to stop changing. Everything else is built on top of it.              | Keep a small, stable "kernel" (journal, documents, storage, auth) with additive migrations only. Features such as AI, payments and onboarding are modules around the kernel. They can break without touching preserved data.         |
+| **Personal server, you own your data**         | Your ship is yours, and you can move it to another host.                                              | Piers (`npm run pier`) and capsule downloads (`/api/journal/export`): self-describing copies of every document, revision and journal entry, verifiable offline. **In 0.5.** `npm run pier -- import` boots a new mirror from either. |
+| **Runs as one process on bare Unix**           | Vere is one binary with an event log on local disk. No cloud services are required.                   | The bare-Linux target (section 5): one Node process, a local Postgres/PGlite data directory and an originals directory. It starts from systemd, with no managed services.                                                            |
+| **Stable identity**                            | Azimuth identities are permanent and portable.                                                        | Permanent document IDs (already kept). Later, signed exports with an archive key, so mirrors can prove a capsule came from Yogilib.                                                                                                  |
 
 ## 3. Roadmap
 
@@ -51,7 +51,8 @@ Each stage ships on its own and keeps every rule in `CLAUDE.md`: server-enforced
 
 ### Stage 3: Wikipedia-scale reading
 
-- Citation URLs pinned to a version (`/document/:id@:version`), a "cite this" box (APA, Chicago, BibTeX), and stable permalinks.
+- Done: citation URLs pinned to a version (`/document/:id@:version`, served from journal snapshots) and a "cite this" box (APA, Chicago, BibTeX) on every reading page.
+- Still to do: show the pinned version's original-file state too (today a pinned page shows the current original), and per-version links in the public change history.
 - Author, period and collection pages generated from metadata, plus cross-links between works.
 - Public change history per document (the site-wide `/changes` feed exists in 0.5). Who changed what stays visible to admins only.
 - Sitemaps, OpenGraph metadata, server-rendered pages for search engines, and an accessibility audit.
@@ -86,11 +87,11 @@ The archive stays free to read. Payments fund it and unlock extras: higher AI qu
 
 Goal: Yogilib runs as a self-contained program on a plain Linux machine. It needs no cloud database, no container platform and no managed storage, the way an Urbit ship runs on Vere.
 
-Groundwork in 0.5: piers already hold a whole archive in one directory and verify offline.
+Groundwork in 0.5: piers hold a whole archive in one directory and verify offline, and `npm run pier -- import <pier|capsule> --home <dir>` boots a new archive from one (step 3).
 
 1. **Single data directory.** `YOGILIB_HOME=/var/lib/yogilib` holds `pg/` (embedded Postgres or PGlite for small installs), `originals/` (content-addressed) and `capsules/` (scheduled exports).
 2. **One process.** `node build` behind systemd, with a sample unit file and log rotation. TLS through Caddy or similar, configured once.
-3. **Boot from a capsule.** `yogilib import capsule.json` replays the event log into an empty data directory. Restoring a backup and starting a new mirror then use the same path, and the replay verifies the hash chain as it goes.
+3. **Boot from a capsule. Done.** `npm run pier -- import <pier-dir|capsule.json> --home <dir>` creates `<dir>/pg` (PGlite, schema only, no demo data) and `<dir>/originals` (content-addressed), writes the journal back byte for byte and replays it in the same transaction. Restoring a backup and starting a new mirror use the same path, and the mirror's journal head equals the source's. Still to do: a production server mode that serves a home's PGlite directly (today `YOGILIB_DATABASE=pglite` is the development mode and adds demo accounts).
 4. **Scheduled self-backup.** A nightly capsule export, with the journal head hash published, so anyone can check that a mirror matches.
 5. **Later:** a single static binary (Node SEA or Bun compile), an immutable OS image, and peer mirrors that sync journals from the journal head.
 

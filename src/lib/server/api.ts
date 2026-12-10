@@ -18,6 +18,7 @@ import {
   verifyJournal,
   recoverDocument,
   adoptUnjournaled,
+  pinnedDocument,
 } from './journal';
 import { exportCapsule } from './pier';
 import { aiAvailable, askArchive, documentAid } from './ai';
@@ -298,6 +299,10 @@ export async function handleAPI(event: RequestEvent) {
         await removeMedia(deleted.file_path).catch(() => {});
         return json({ ok: true });
       }
+    }
+    if (path[2] === 'at' && path.length === 4) {
+      if (method !== 'GET') throw new Failure(405, 'Method not allowed');
+      return json(await pinnedDocument(db, id, path[3]));
     }
     if (path[2] === 'notes') {
       const u = requireUser();

@@ -36,6 +36,7 @@ src/
 │  │  ├─ journal.ts        hash-chained change log: verify, replay, adopt, recover
 │  │  ├─ payments.ts       Stripe, eSewa, Khalti contributions
 │  │  ├─ pier.ts           pier and capsule backups, offline verification
+│  │  ├─ boot.ts           boot an empty archive from a pier or capsule
 │  │  ├─ auth.ts           bcrypt passwords, hashed sessions
 │  │  ├─ db.ts             PostgreSQL / PGlite connection, dev seeding
 │  │  └─ storage.ts        upload validation, local disk or S3
@@ -58,7 +59,7 @@ Other top-level pieces:
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `migrations/*.sql`          | Additive schema (001 platform, 002 journal, 003 contributions), applied in name order; external databases only via `npm run db:migrate` after review |
 | `scripts/`                  | `migrate.ts`, `pier.ts`, `smoke.mjs`, `offline-worker.mjs`, `check-mobile.mjs`, `preview-windows.ps1`                                                |
-| `tests/`                    | Vitest: platform, journal, pier, ai, payments, offline                                                                                               |
+| `tests/`                    | Vitest: platform, journal, pier, boot, ai, payments, offline                                                                                         |
 | `static/static/`            | Fonts, images, legacy CSS/JS                                                                                                                         |
 | `android/`, `ios/`          | Capacitor native projects (`capacitor.config.ts`)                                                                                                    |
 | `Dockerfile`, `render.yaml` | Server container; free password-protected Render preview                                                                                             |
@@ -93,7 +94,7 @@ Signed-in users' notes and reading positions are queued in `lib/client/offline.t
 | Production server | `npm run build && npm start` | External PostgreSQL                              |
 | Mobile client     | `npm run mobile:sync`        | Talks to server via `VITE_API_URL`               |
 
-**Backups (piers).** `npm run pier -- export <empty-dir>` reads the archive (read-only transaction) and writes `manifest.json`, `documents.jsonl`, `revisions.jsonl`, `journal.jsonl` and `originals/<sha256>.<ext>`. Passwords, sessions, private notes and reading positions are never exported. `npm run pier -- verify <dir>` re-checks every hash and the journal chain with no database; `verify <capsule.json>` does the same for a backup downloaded from the dashboard. Against Neon it uses `DATABASE_URL` from `.env.local` and only reads.
+**Backups (piers).** `npm run pier -- export <empty-dir>` reads the archive (read-only transaction) and writes `manifest.json`, `documents.jsonl`, `revisions.jsonl`, `journal.jsonl` and `originals/<sha256>.<ext>`. Passwords, sessions, private notes and reading positions are never exported. `npm run pier -- verify <dir>` re-checks every hash and the journal chain with no database; `verify <capsule.json>` does the same for a backup downloaded from the dashboard. Against Neon it uses `DATABASE_URL` from `.env.local` and only reads. `npm run pier -- import <dir|capsule.json> --home <new-dir>` boots a new, separate archive from a pier or capsule and replays its journal to prove the copy is exact. It never merges into or overwrites an existing archive.
 
 ## 5. Current status (checked 2026-12-06, Node 22)
 

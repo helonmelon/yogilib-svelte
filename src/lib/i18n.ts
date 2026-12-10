@@ -286,6 +286,16 @@ const added: Record<string, string> = {
   'Choose a PDF, PNG, JPEG or WebP file.':
     'PDF, PNG, JPEG वा WebP फाइल छान्नुहोस्।',
   'The file is larger than 50 MB.': 'फाइल ५० MB भन्दा ठूलो छ।',
+  'Cite this work': 'यो कृति उद्धृत गर्नुहोस्',
+  'Permanent link to this version': 'यो संस्करणको स्थायी लिङ्क',
+  Copy: 'प्रतिलिपि',
+  Copied: 'प्रतिलिपि भयो',
+  'This link keeps showing exactly this text, even after the work is revised.':
+    'कृति संशोधन भए पनि यो लिङ्कले ठ्याक्कै यही पाठ देखाइरहन्छ।',
+  'You are reading an earlier version of this work, as cited.':
+    'तपाईं उद्धृत गरिएको यस कृतिको पहिलेको संस्करण पढ्दै हुनुहुन्छ।',
+  Recorded: 'अभिलेखित',
+  'Read the current version': 'हालको संस्करण पढ्नुहोस्',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

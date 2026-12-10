@@ -75,6 +75,15 @@ export async function seedDemo(db: DB) {
       [`${role}@demo.yogilib.invalid`, hash, role],
     );
 }
+// A Yogilib home on bare Linux: one PGlite data directory with the schema and
+// nothing else (no demo documents or accounts). Used to boot a new archive
+// from a pier or capsule.
+export async function openHome(dir: string) {
+  await mkdir(dir, { recursive: true });
+  const db = wrapPglite(new PGlite(dir));
+  await migrate(db);
+  return db;
+}
 let ready: Promise<DB> | undefined;
 export function database(): Promise<DB> {
   return (ready ??= (async () => {

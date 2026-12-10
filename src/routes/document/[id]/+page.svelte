@@ -3,4 +3,6 @@
   let { data } = $props();
 </script>
 
-{#key data.doc.id}<DocumentReader {data} />{/key}
+{#key data.doc.id + '@' + (data.pinned?.version ?? '')}<DocumentReader
+    {data}
+  />{/key}

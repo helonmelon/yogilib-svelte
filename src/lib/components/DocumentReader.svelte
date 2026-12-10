@@ -22,9 +22,12 @@
   } from '#lib/client/offline.ts';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import ReadingCompanion from './ReadingCompanion.svelte';
+  import CiteBox from './CiteBox.svelte';
   let { data } = $props();
   const doc = $derived(data.doc as ArchiveDocument);
   const user = $derived(data.session.user);
+  // Set when reading a citation pinned to an earlier text (/document/id@v).
+  const earlier = $derived(data.pinned && !data.pinned.current);
   let body = $state<HTMLElement>();
   let toc = $state<{ id: string; text: string; level: string }[]>([]),
     message = $state(''),
@@ -417,7 +420,10 @@
   ><title>{doc.title} · Yogilib</title><meta
     name="description"
     content={doc.description}
-  /></svelte:head
+  />{#if data.pinned}<link
+      rel="canonical"
+      href={`/document/${doc.id}`}
+    />{/if}</svelte:head
 >
 <svelte:window
   onkeydown={(e) => {
@@ -453,15 +459,27 @@
         >{doc.lang} · {doc.script}</span
       >{#if data.fromDownload}<span class="tag">{$t('Offline')}</span>{/if}<span
         class="reader-actions"
-        >{#if user?.role === 'admin'}<a
+        >{#if user?.role === 'admin' && !earlier}<a
             class="button"
             href={`/document/${doc.id}/edit`}>{$t('Edit')}</a
-          >{/if}{#if canDelete(user, doc)}<button
+          >{/if}{#if canDelete(user, doc) && !earlier}<button
             class="danger"
             onclick={remove}>{$t('Delete')}</button
           >{/if}</span
       >
     </div>
+    {#if earlier}<div class="notice pinned-notice" role="note">
+        <p>
+          {$t('You are reading an earlier version of this work, as cited.')}
+          {#if data.pinned.at}<span class="pinned-date"
+              >{$t('Recorded')}
+              <time datetime={data.pinned.at}
+                >{data.pinned.at.slice(0, 10)}</time
+              ></span
+            >{/if}
+        </p>
+        <a href={`/document/${doc.id}`}>{$t('Read the current version')}</a>
+      </div>{/if}
     <h1 class="document-title">{doc.title_np || doc.title}</h1>
     {#if doc.title_np}<p class="document-subtitle">{doc.title}</p>{/if}
     <p class="byline">
@@ -474,6 +492,7 @@
         >{/if}<span>{readingMinutes} {$t('min read')}</span>
     </p>
     <p class="description">{doc.description}</p>
+    <CiteBox {doc} />
     <div class="download-bar">
       {#if doc.file_path}<a
           href={assetURL(doc.file_path)}

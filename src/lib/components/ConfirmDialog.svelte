@@ -1,10 +1,24 @@
 <script lang="ts">
   import { t } from '$lib/i18n';
-  let { open = false, title, message, busy = false, onconfirm, oncancel } = $props<{
+  let {
+    open = false,
+    title,
+    message,
+    busy = false,
+    tone = 'danger',
+    confirmLabel = 'Delete',
+    busyLabel = 'Deleting…',
+    onconfirm,
+    oncancel,
+  } = $props<{
     open: boolean;
     title: string;
     message: string;
     busy?: boolean;
+    // 'restore' is for reversible actions: calmer icon and a primary button.
+    tone?: 'danger' | 'restore';
+    confirmLabel?: string;
+    busyLabel?: string;
     onconfirm: () => void;
     oncancel: () => void;
   }>();
@@ -32,17 +46,21 @@
       onclick={(e) => e.stopPropagation()}
       onkeydown={(e) => e.key !== 'Escape' && e.stopPropagation()}
     >
-      <span class="modal-icon" aria-hidden="true"
+      <span class="modal-icon" class:restore={tone === 'restore'} aria-hidden="true"
         ><svg viewBox="0 0 24 24"
-          ><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg
+          >{#if tone === 'restore'}<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" />{:else}<path
+              d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"
+            />{/if}</svg
         ></span
       >
       <h2 id="confirm-title">{$t(title)}</h2>
       <p id="confirm-message">{$t(message)}</p>
       <div class="modal-actions">
         <button class="button" use:focusOnOpen onclick={oncancel} disabled={busy}>{$t('Cancel')}</button>
-        <button class="danger solid" onclick={onconfirm} disabled={busy}
-          >{busy ? $t('Deleting…') : $t('Delete')}</button
+        <button
+          class={tone === 'restore' ? 'button primary' : 'danger solid'}
+          onclick={onconfirm}
+          disabled={busy}>{busy ? $t(busyLabel) : $t(confirmLabel)}</button
         >
       </div>
     </div>

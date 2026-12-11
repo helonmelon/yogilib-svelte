@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { afterNavigate, goto, invalidateAll } from '$app/navigation';
-  import { t } from '$lib/i18n';
+  import { t, locale } from '$lib/i18n';
   import { api, send, assetURL } from '$lib/client/api';
   import {
     canDelete,
@@ -40,6 +40,11 @@
     notes = $state<Note[]>([]),
     history = $state<Revision[]>([]),
     historyOpen = $state(false),
+    historyLoading = $state(false),
+    historyLoaded = $state(false),
+    restoreTarget = $state<Revision | null>(null),
+    restoring = $state(false),
+    previewId = $state(''),
     progress = $state<Progress>({ position: 0, version: 0 }),
     conflict = $state<Progress | null>(null);
   let confirmDelete = $state(false), deleting = $state(false);
@@ -267,30 +272,81 @@
       deleting = false;
     }
   }
-  async function loadHistory() {
-    historyOpen = !historyOpen;
-    if (historyOpen)
-      try {
-        history = await api(`documents/${doc.id}/revisions`);
-      } catch (e) {
-        status(e);
-      }
-  }
-  async function restore(id: string) {
-    if (
-      !confirm(
-        'Restore this version? The current version will be saved in history.',
-      )
-    )
-      return;
+  async function fetchHistory() {
+    historyLoading = !historyLoaded;
     try {
-      await send(`documents/${doc.id}/revisions/${id}`, {
+      history = await api(`documents/${doc.id}/revisions`);
+      historyLoaded = true;
+    } catch (e) {
+      status(e);
+    } finally {
+      historyLoading = false;
+    }
+  }
+  function loadHistory() {
+    historyOpen = !historyOpen;
+    if (historyOpen) fetchHistory();
+  }
+  // Which parts of a saved version differ from what readers see now, so an
+  // admin can tell what restoring it would change before opening it.
+  const compared: [string, (keyof ArchiveDocument)[]][] = [
+    ['Title:', ['title']],
+    ['Nepali title', ['title_np']],
+    ['Category:', ['category']],
+    ['Description', ['description']],
+    ['Text', ['body_text']],
+    ['Author', ['orig_author', 'orig_author_np']],
+    ['Original date', ['orig_year', 'orig_month', 'orig_day']],
+    ['Language', ['lang', 'script']],
+  ];
+  // Spacing-only differences (e.g. re-saved HTML) don't count as a change.
+  const squash = (value: unknown) => String(value ?? '').replace(/\s+/g, ' ').trim();
+  const wordsIn = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+  function differences(old: ArchiveDocument) {
+    const fields = compared
+      .filter(([, keys]) => keys.some((k) => squash(old[k]) !== squash(doc[k])))
+      .map(([label]) => label);
+    return { fields, words: wordsIn(old.body_text || '') - wordsIn(doc.body_text || '') };
+  }
+  const tag = () => ($locale === 'ne' ? 'ne-NP' : 'en-GB');
+  function savedOn(value: string) {
+    const d = new Date(value);
+    return isNaN(+d)
+      ? value
+      : d.toLocaleString(tag(), { dateStyle: 'medium', timeStyle: 'short' });
+  }
+  function ago(value: string) {
+    const seconds = (new Date(value).getTime() - Date.now()) / 1000;
+    if (!isFinite(seconds)) return '';
+    const steps: [Intl.RelativeTimeFormatUnit, number][] = [
+      ['year', 31536000],
+      ['month', 2592000],
+      ['week', 604800],
+      ['day', 86400],
+      ['hour', 3600],
+      ['minute', 60],
+    ];
+    const rtf = new Intl.RelativeTimeFormat(tag(), { numeric: 'auto' });
+    for (const [unit, size] of steps)
+      if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+    return rtf.format(0, 'minute');
+  }
+  async function confirmRestore() {
+    if (!restoreTarget) return;
+    restoring = true;
+    try {
+      await send(`documents/${doc.id}/revisions/${restoreTarget.id}`, {
         version: doc.version,
       });
       await invalidateAll();
-      history = await api(`documents/${doc.id}/revisions`);
+      await fetchHistory();
+      message = 'Version restored. The previous text is saved in history.';
+      restoreTarget = null;
     } catch (e) {
       status(e);
+      restoreTarget = null;
+    } finally {
+      restoring = false;
     }
   }
   function remember() {
@@ -517,6 +573,17 @@
   onconfirm={confirmRemove}
   oncancel={() => (confirmDelete = false)}
 />
+<ConfirmDialog
+  open={!!restoreTarget}
+  tone="restore"
+  title="Restore this version?"
+  message="The current version will be saved in history first, so you can switch back at any time."
+  confirmLabel="Restore"
+  busyLabel="Restoring…"
+  busy={restoring}
+  onconfirm={confirmRestore}
+  oncancel={() => (restoreTarget = null)}
+/>
       {#if doc.file_path}<div class="original">
           {#if /\.(png|jpe?g|webp)$/i.test(doc.file_path)}<img
               src={assetURL(doc.file_path)}
@@ -616,17 +683,92 @@
         </div>{/if}
     </section>
     {#if user?.role === 'admin'}<section class="revisions">
-        <button onclick={loadHistory} aria-expanded={historyOpen}
-          >{$t('Revision history')}</button
-        >{#if historyOpen}{#each history as r}<details>
-              <summary>{String(r.created_at)} · {r.snapshot.title}</summary>
-              <p class="revision-text">{r.snapshot.body_text}</p>
-              <button onclick={() => restore(r.id)}
-                >{$t('Restore this version')}</button
-              >
-            </details>{:else}<p>
-              {$t('No previous versions yet.')}
-            </p>{/each}{/if}
+        <button
+          class="revisions-toggle"
+          onclick={loadHistory}
+          aria-expanded={historyOpen}
+          aria-controls="revision-panel"
+        >
+          <span class="revisions-icon" aria-hidden="true"
+            ><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></svg></span
+          >
+          <span class="revisions-label">
+            <strong>{$t('Revision history')}</strong>
+            <small>{$t('A copy is saved each time this document is edited.')}</small>
+          </span>
+          {#if historyLoaded}<span class="count">{history.length}</span>{/if}
+          <svg class="revisions-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        {#if historyOpen}<div id="revision-panel" class="revision-panel">
+            {#if historyLoading}<p class="revision-note">{$t('Loading…')}</p>
+            {:else if !history.length}<p class="revision-note">
+                {$t('No previous versions yet.')}
+              </p>
+            {:else}<ol class="revision-timeline">
+                <li class="revision-item is-current">
+                  <span class="revision-dot" aria-hidden="true"></span>
+                  <div class="revision-card">
+                    <div class="revision-meta">
+                      <strong>{$t('Current version')}</strong>
+                      <span class="revision-live">{$t('Live')}</span>
+                    </div>
+                    <p class="revision-sub">
+                      {wordsIn(doc.body_text || '').toLocaleString(tag())}
+                      {$t('words')}
+                    </p>
+                  </div>
+                </li>
+                {#each history as r (r.id)}
+                  {@const diff = differences(r.snapshot)}
+                  <li class="revision-item">
+                    <span class="revision-dot" aria-hidden="true"></span>
+                    <div class="revision-card">
+                      <div class="revision-meta">
+                        <time datetime={r.created_at}>{savedOn(r.created_at)}</time>
+                        <span class="revision-ago">{ago(r.created_at)}</span>
+                      </div>
+                      <p class="revision-title">{r.snapshot.title}</p>
+                      {#if diff.fields.length}<div class="revision-diff">
+                          <span class="revision-diff-label">{$t('Differs in')}</span>
+                          <ul>
+                            {#each diff.fields as f}<li>{$t(f).replace(/:$/, '')}</li>{/each}
+                          </ul>
+                          {#if diff.words}<span
+                              class="revision-words"
+                              class:less={diff.words < 0}
+                              title={$t('Compared with the current version')}
+                              >{diff.words > 0 ? '+' : '−'}{Math.abs(diff.words).toLocaleString(tag())}
+                              {$t('words')}</span
+                            >{/if}
+                        </div>
+                      {:else}<p class="revision-sub">{$t('Same as the current version')}</p>{/if}
+                      <div class="revision-actions">
+                        <button
+                          class="quiet"
+                          aria-expanded={previewId === r.id}
+                          aria-controls={`revision-text-${r.id}`}
+                          onclick={() => (previewId = previewId === r.id ? '' : r.id)}
+                          ><svg viewBox="0 0 24 24" aria-hidden="true"
+                            ><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg
+                          >{$t(previewId === r.id ? 'Hide text' : 'Preview text')}</button
+                        >
+                        <button
+                          class="quiet revision-restore"
+                          disabled={!diff.fields.length}
+                          onclick={() => (restoreTarget = r)}
+                          ><svg viewBox="0 0 24 24" aria-hidden="true"
+                            ><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg
+                          >{$t('Restore this version')}</button
+                        >
+                      </div>
+                      {#if previewId === r.id}<p class="revision-text" id={`revision-text-${r.id}`}
+                          >{(r.snapshot.body_text || '').trim()}</p
+                        >{/if}
+                    </div>
+                  </li>
+                {/each}
+              </ol>{/if}
+          </div>{/if}
       </section>{/if}
   </section>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (Escape and the close button cover keyboard users) -->

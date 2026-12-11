@@ -174,6 +174,21 @@ const added: Record<string, string> = {
   'Delete document?': 'कागजात मेटाउने?',
   'This document will be permanently deleted. This cannot be undone.':
     'यो कागजात स्थायी रूपमा मेटिनेछ। यसलाई फिर्ता ल्याउन सकिँदैन।',
+  'A copy is saved each time this document is edited.': 'यो कागजात सम्पादन गर्दा हरेक पटक एउटा प्रति सुरक्षित हुन्छ।',
+  'Current version': 'हालको संस्करण',
+  Live: 'प्रकाशित',
+  'Differs in': 'फरक:',
+  'Compared with the current version': 'हालको संस्करणसँग तुलना',
+  'Same as the current version': 'हालको संस्करणजस्तै',
+  'Preview text': 'पाठ हेर्नुहोस्',
+  'Hide text': 'पाठ लुकाउनुहोस्',
+  'Restore this version?': 'यो संस्करण पुनःस्थापना गर्ने?',
+  'The current version will be saved in history first, so you can switch back at any time.': 'हालको संस्करण पहिले इतिहासमा सुरक्षित हुनेछ, त्यसैले जुनसुकै बेला फर्कन सकिन्छ।',
+  Restore: 'पुनःस्थापना',
+  'Restoring…': 'पुनःस्थापना हुँदैछ…',
+  'Version restored. The previous text is saved in history.': 'संस्करण पुनःस्थापना भयो। अघिल्लो पाठ इतिहासमा सुरक्षित छ।',
+  Author: 'लेखक',
+  'Original date': 'मूल मिति',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

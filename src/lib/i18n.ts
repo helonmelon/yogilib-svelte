@@ -189,6 +189,11 @@ const added: Record<string, string> = {
   'Version restored. The previous text is saved in history.': 'संस्करण पुनःस्थापना भयो। अघिल्लो पाठ इतिहासमा सुरक्षित छ।',
   Author: 'लेखक',
   'Original date': 'मूल मिति',
+  Nepali: 'नेपाली',
+  Sanskrit: 'संस्कृत',
+  Hindi: 'हिन्दी',
+  'Mixed script': 'मिश्रित लिपि',
+  'Delete document': 'कागजात मेटाउनुहोस्',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

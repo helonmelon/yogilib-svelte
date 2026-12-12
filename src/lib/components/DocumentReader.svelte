@@ -80,6 +80,23 @@
     { value: '100%', label: 'Wide' },
   ];
   let matches: Range[] = [];
+  // Stored codes ("ne-en", "mixed") read as plain language names.
+  const languageNames: Record<string, string> = {
+    en: 'English',
+    ne: 'Nepali',
+    sa: 'Sanskrit',
+    hi: 'Hindi',
+    mixed: 'Mixed',
+    other: 'Other',
+  };
+  const languageLabel = (code: string) =>
+    (code || '')
+      .split(/[-+,\s]+/)
+      .filter(Boolean)
+      .map((part) => (languageNames[part.toLowerCase()] ? $t(languageNames[part.toLowerCase()]) : part))
+      .join(' + ');
+  const scriptLabel = (script: string) =>
+    script.toLowerCase() === 'mixed' ? $t('Mixed script') : script;
   function status(e: unknown) {
     message = e instanceof Error ? e.message : String(e);
   }
@@ -487,6 +504,55 @@
       ><path d="M19 12H5m6-6-6 6 6 6" /></svg
     >{$t('Archive')}</a
   >
+  <header class="reader-head">
+    <div class="reader-meta">
+      <span class="tag">{$t(doc.category)}</span>
+      <span class="reader-lang"
+        ><svg viewBox="0 0 24 24" aria-hidden="true"
+          ><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg
+        >{languageLabel(doc.lang)}{#if doc.script}<span class="reader-script"
+            >· {scriptLabel(doc.script)}</span
+          >{/if}</span
+      >{#if data.fromDownload}<span class="tag">{$t('Offline')}</span>{/if}
+      {#if user?.role === 'admin' || canDelete(user, doc)}<span class="reader-actions"
+          >{#if user?.role === 'admin'}<a
+              class="button reader-action"
+              href={`/document/${doc.id}/edit`}
+              aria-label={$t('Edit document')}
+              ><svg viewBox="0 0 24 24" aria-hidden="true"
+                ><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" /></svg
+              ><span>{$t('Edit')}</span></a
+            >{/if}{#if canDelete(user, doc)}<button
+              class="danger reader-action"
+              onclick={remove}
+              aria-label={$t('Delete document')}
+              ><svg viewBox="0 0 24 24" aria-hidden="true"
+                ><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg
+              ><span>{$t('Delete')}</span></button
+            >{/if}</span
+        >{/if}
+    </div>
+    <h1 class="document-title">{doc.title_np || doc.title}</h1>
+    {#if doc.title_np}<p class="document-subtitle">{doc.title}</p>{/if}
+    <ul class="byline">
+      {#if doc.orig_author_np || doc.orig_author}<li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg
+          ><span class="sr-only">{$t('Author')}:</span>{doc.orig_author_np || doc.orig_author}
+        </li>{/if}{#if doc.orig_year}<li>
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg
+          ><span class="sr-only">{$t('Original date')}:</span>{[doc.orig_year, doc.orig_month, doc.orig_day]
+            .filter(Boolean)
+            .join('-')}
+        </li>{/if}<li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"
+          ><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15ZM4 20.5A2.5 2.5 0 0 0 6.5 23H20" /></svg
+        >{readingMinutes} {$t('min read')}
+      </li>
+    </ul>
+    {#if doc.description}<p class="description">{doc.description}</p>{/if}
+  </header>
   <aside class="contents">
     <details bind:open={tocOpen}>
       <summary>{$t('Table of contents')}</summary>
@@ -505,32 +571,6 @@
   </aside>
   <section class="reader-main">
     <div class="reading-progress" aria-hidden="true"></div>
-    <div class="reader-meta">
-      <span class="tag">{$t(doc.category)}</span><span
-        >{doc.lang} · {doc.script}</span
-      >{#if data.fromDownload}<span class="tag">{$t('Offline')}</span>{/if}<span
-        class="reader-actions"
-        >{#if user?.role === 'admin'}<a
-            class="button"
-            href={`/document/${doc.id}/edit`}>{$t('Edit')}</a
-          >{/if}{#if canDelete(user, doc)}<button
-            class="danger"
-            onclick={remove}>{$t('Delete')}</button
-          >{/if}</span
-      >
-    </div>
-    <h1 class="document-title">{doc.title_np || doc.title}</h1>
-    {#if doc.title_np}<p class="document-subtitle">{doc.title}</p>{/if}
-    <p class="byline">
-      {#if doc.orig_author_np || doc.orig_author}<span
-          >{doc.orig_author_np || doc.orig_author}</span
-        >{/if}{#if doc.orig_year}<span
-          >{[doc.orig_year, doc.orig_month, doc.orig_day]
-            .filter(Boolean)
-            .join('-')}</span
-        >{/if}<span>{readingMinutes} {$t('min read')}</span>
-    </p>
-    <p class="description">{doc.description}</p>
     <div class="download-bar">
       {#if doc.file_path}<a
           href={assetURL(doc.file_path)}

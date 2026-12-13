@@ -66,7 +66,41 @@
     document.cookie = `yogilib-language=${value};path=/;max-age=31536000;SameSite=Lax`;
     localStorage.setItem('yogilib-language', value);
   }
+  // Account menu: one place for the signed-in person's pages, sync and sign-out.
+  let menuOpen = $state(false);
+  let menuButton = $state<HTMLButtonElement>();
+  let menuPanel = $state<HTMLDivElement>();
+  const roleLabel = $derived(
+    user?.role === 'admin' ? 'Administrator' : user?.role === 'uploader' ? 'Uploader' : 'Reader',
+  );
+  const initial = $derived((user?.email || '?').trim().charAt(0).toUpperCase());
+  const links = $derived([
+    { href: '/', label: 'Archive', show: true },
+    { href: '/upload', label: 'Upload', show: user?.role === 'admin' || user?.role === 'uploader' },
+    { href: '/dashboard', label: 'Dashboard', show: user?.role === 'admin' },
+  ].filter((link) => link.show));
+  function toggleMenu() {
+    menuOpen = !menuOpen;
+    if (menuOpen)
+      requestAnimationFrame(() =>
+        menuPanel?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true }),
+      );
+  }
+  function closeMenu(returnFocus = false) {
+    if (!menuOpen) return;
+    menuOpen = false;
+    if (returnFocus) menuButton?.focus();
+  }
+  function outside(event: MouseEvent) {
+    const target = event.target as Node;
+    if (menuOpen && !menuPanel?.contains(target) && !menuButton?.contains(target)) closeMenu();
+  }
+  $effect(() => {
+    $page.url.pathname;
+    menuOpen = false;
+  });
   async function logout() {
+    menuOpen = false;
     try {
       if (
         user &&
@@ -95,10 +129,13 @@
     )
       return;
     return new Promise((resolve) => {
-      document.startViewTransition(async () => {
+      const transition = document.startViewTransition(async () => {
         resolve();
         await navigation.complete;
       });
+      // A quick second navigation skips the first fade; that is expected.
+      transition.ready.catch(() => {});
+      transition.finished.catch(() => {});
     });
   });
   onMount(() => {
@@ -142,6 +179,10 @@
   });
 </script>
 
+<svelte:window
+  onclick={outside}
+  onkeydown={(e) => e.key === 'Escape' && closeMenu(true)}
+/>
 <svelte:head
   ><title>Yogilib</title><meta
     name="description"
@@ -164,27 +205,16 @@
     /><span>Yogilib<small>योगी नरहरिनाथ</small></span></a
   >
   <nav class="navigation" aria-label="Main">
-    <a
-      class:active={$page.url.pathname === '/'}
-      aria-current={$page.url.pathname === '/' ? 'page' : undefined}
-      href="/">{$t('Archive')}</a
-    >{#if user?.role === 'admin' || user?.role === 'uploader'}<a
-        class:active={$page.url.pathname === '/upload'}
-        aria-current={$page.url.pathname === '/upload' ? 'page' : undefined}
-        href="/upload">{$t('Upload')}</a
-      >{/if}{#if user?.role === 'admin'}<a
-        class:active={$page.url.pathname === '/dashboard'}
-        aria-current={$page.url.pathname === '/dashboard' ? 'page' : undefined}
-        href="/dashboard">{$t('Dashboard')}</a
-      >{/if}
+    {#each links as link (link.href)}<a
+        class:active={$page.url.pathname === link.href}
+        aria-current={$page.url.pathname === link.href ? 'page' : undefined}
+        href={link.href}>{$t(link.label)}</a
+      >{/each}
   </nav>
   <div class="mast-actions">
-    <span class="nav-status"
-      >{#if !online}<span class="status-pill offline">{$t('Offline')}</span
-        >{:else if user}<button class="quiet" onclick={syncNow}
-          >{$t('Sync now')}{pending ? ` (${pending})` : ''}</button
-        >{/if}</span
-    >
+    {#if !online}<span class="nav-status"
+        ><span class="status-pill offline">{$t('Offline')}</span></span
+      >{/if}
     <div class="lang-switch" role="group" aria-label={$t('Interface language')}>
       <button
         type="button"
@@ -215,8 +245,57 @@
             d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
           />{:else}<circle cx="12" cy="12" r="8.5" /><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" />{/if}</svg
       ></button
-    >{#if user}<button class="quiet" onclick={logout}>{$t('Logout')}</button
-      >{:else}<a class="button" href="/login">{$t('Login')}</a>{/if}
+    >{#if user}<div class="account">
+        <button
+          bind:this={menuButton}
+          type="button"
+          class="account-button"
+          class:open={menuOpen}
+          aria-expanded={menuOpen}
+          aria-controls="account-menu"
+          aria-label={$t('Account menu')}
+          onclick={toggleMenu}
+          ><span class="avatar" aria-hidden="true">{initial}</span
+          >{#if pending || !online}<span class="account-dot" aria-hidden="true"></span>{/if}<svg
+            class="account-chevron"
+            viewBox="0 0 24 24"
+            aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg
+          ></button
+        >
+        {#if menuOpen}<div class="account-menu" id="account-menu" bind:this={menuPanel}>
+            <div class="account-who">
+              <span class="avatar large" aria-hidden="true">{initial}</span>
+              <div>
+                <span class="sr-only">{$t('Signed in as')}</span>
+                <strong>{user.email}</strong>
+                <span class="account-role">{$t(roleLabel)}</span>
+              </div>
+            </div>
+            <nav class="account-pages" aria-label={$t('Pages')}>
+              {#each links as link (link.href)}<a
+                  href={link.href}
+                  class:active={$page.url.pathname === link.href}
+                  aria-current={$page.url.pathname === link.href ? 'page' : undefined}
+                  ><svg viewBox="0 0 24 24" aria-hidden="true"
+                    >{#if link.href === '/'}<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z" />{:else if link.href === '/upload'}<path d="M12 16V4m-5 5 5-5 5 5M5 20h14" />{:else}<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" />{/if}</svg
+                  >{$t(link.label)}</a
+                >{/each}
+            </nav>
+            <div class="account-items">
+              <button type="button" class="account-item" onclick={syncNow} disabled={!online}
+                ><svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8m0-4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16m0 4v-4h-4" /></svg
+                ><span>{online ? $t('Sync now') : $t('Offline')}</span
+                >{#if pending}<span class="account-count">{pending}</span>{/if}</button
+              >
+              <button type="button" class="account-item sign-out" onclick={logout}
+                ><svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h10" /></svg
+                ><span>{$t('Sign out')}</span></button
+              >
+            </div>
+          </div>{/if}
+      </div>{:else}<a class="button login-link" href="/login">{$t('Login')}</a>{/if}
   </div>
 </header>
 {#if notice}<div class="notice" role="status">

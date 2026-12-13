@@ -603,7 +603,9 @@ main {
   text-transform: uppercase;
 }
 /* Letter-spacing breaks Devanagari conjuncts apart. */
-html[lang='ne'] .eyebrow {
+html[lang='ne'] .eyebrow,
+html[lang='ne'] .contents summary,
+html[lang='ne'] .reader-tools h2 {
   letter-spacing: 0;
 }
 .section-heading {
@@ -3119,9 +3121,9 @@ main[aria-busy='true'] {
   .masthead {
     position: relative;
     grid-template-columns: 1fr auto;
-    grid-template-areas: 'brand actions' 'nav nav';
-    gap: 0.6rem 0.75rem;
-    padding: 0.75rem 1rem 0.6rem;
+    grid-template-areas: 'brand actions';
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
   }
   .brand {
     grid-area: brand;
@@ -3135,19 +3137,8 @@ main[aria-busy='true'] {
     grid-area: actions;
     gap: 0.25rem;
   }
+  /* Pages live in the account menu on phones; the logo links home. */
   .navigation {
-    grid-area: nav;
-    margin: 0 -1rem;
-    padding: 0 0.75rem;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
-  }
-  .navigation::-webkit-scrollbar {
-    display: none;
-  }
-  /* A lone "Archive" link duplicates the logo link; drop the row. */
-  .navigation:has(> a:only-child) {
     display: none;
   }
   .nav-status {
@@ -3634,6 +3625,195 @@ button.danger.solid:hover {
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Account menu: avatar button with a popover for pages, sync and sign-out. */
+.account {
+  position: relative;
+}
+.account-button {
+  position: relative;
+  gap: 0.15rem;
+  min-height: 2.5rem;
+  padding: 2px 0.45rem 2px 2px;
+  border-radius: 999px;
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+.account-button:hover,
+.account-button.open {
+  background: var(--hover-bg);
+  border-color: var(--line-hover);
+}
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: 600 1rem/1 var(--serif);
+}
+.avatar.large {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.25rem;
+}
+.account-chevron {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--fast) var(--ease);
+}
+.account-button.open .account-chevron {
+  transform: rotate(180deg);
+}
+.account-dot {
+  position: absolute;
+  top: 1px;
+  left: 1.7rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.account-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 70;
+  width: 17.5rem;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+  animation: menu-in 160ms var(--ease);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+.account-who {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.6rem 0.75rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--line);
+}
+.account-who > div {
+  display: grid;
+  min-width: 0;
+}
+.account-who strong {
+  overflow: hidden;
+  color: var(--heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-role {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.account-pages {
+  display: none;
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid var(--line);
+}
+.account-pages a,
+.account-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.65rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+.account-pages a:hover,
+.account-item:hover:not(:disabled) {
+  background: var(--hover-bg);
+  color: var(--brown);
+}
+.account-pages a.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.account-pages svg,
+.account-item svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.account-item:disabled {
+  cursor: default;
+}
+.account-count {
+  margin-left: auto;
+  min-width: 1.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+.account-item.sign-out {
+  color: var(--danger);
+}
+.account-item.sign-out:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+@media (max-width: 700px) {
+  .account-button {
+    padding-right: 2px;
+  }
+  .account-chevron {
+    display: none;
+  }
+  .account-pages {
+    display: grid;
+  }
+  .account-menu {
+    width: min(19rem, calc(100vw - 1.5rem));
+  }
+  .login-link {
+    min-height: 2.4rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+  }
 }
 
 /* Dashboard: one compact management list instead of reading cards. */

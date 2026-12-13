@@ -194,6 +194,12 @@ const added: Record<string, string> = {
   Hindi: 'हिन्दी',
   'Mixed script': 'मिश्रित लिपि',
   'Delete document': 'कागजात मेटाउनुहोस्',
+  'Account menu': 'खाता मेनु',
+  Administrator: 'प्रशासक',
+  Uploader: 'अपलोडकर्ता',
+  Reader: 'पाठक',
+  Pages: 'पृष्ठहरू',
+  'Sign out': 'बाहिर निस्कनुहोस्',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

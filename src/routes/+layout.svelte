@@ -144,12 +144,14 @@
       saved = localStorage.getItem('yogilib-theme');
     } catch {}
     applyTheme(saved === 'light' || saved === 'dark' ? saved : 'auto');
-    locale.set(
+    const savedLanguage =
       localStorage.getItem('yogilib-language') === 'ne' ||
-        document.cookie.includes('yogilib-language=ne')
+      document.cookie.includes('yogilib-language=ne')
         ? 'ne'
-        : 'en',
-    );
+        : 'en';
+    locale.set(savedLanguage);
+    // Keep <html lang> in step so screen readers and Nepali styles apply.
+    document.documentElement.lang = savedLanguage;
     online = navigator.onLine;
     const update = () => {
       online = navigator.onLine;

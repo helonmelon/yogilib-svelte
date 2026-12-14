@@ -801,12 +801,11 @@ html[lang='ne'] .reader-tools h2 {
   background: currentColor;
   opacity: 0.45;
 }
-.cover-lang {
+.cover-year {
   font-family: Hind, system-ui, sans-serif;
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   opacity: 0.8;
 }
 @media (hover: hover) {
@@ -845,9 +844,52 @@ html[lang='ne'] .reader-tools h2 {
   margin: 0.25rem 0 0.6rem;
   color: var(--muted);
 }
-.document-summary small {
-  font-size: 0.78rem;
+/* Cards: a short description, then author, date and languages as facts. */
+.document-summary .description {
+  display: -webkit-box;
+  max-width: 72ch;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.card-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
   color: var(--muted-2);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.card-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.card-author {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-facts svg {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
 }
 .english-title {
   font-family: var(--serif);
@@ -3288,8 +3330,8 @@ main[aria-busy='true'] {
   .cover-mark {
     font-size: 0.66rem;
   }
-  .cover-lang {
-    font-size: 0.5rem;
+  .cover-year {
+    font-size: 0.56rem;
   }
   .document-row {
     gap: 1rem;
@@ -3468,6 +3510,51 @@ main[aria-busy='true'] {
     flex-wrap: wrap;
     padding: 1rem;
     border-radius: var(--radius);
+  }
+  /* Phones: the cover sits beside the title only; the rest of the card
+     uses the full width instead of a narrow column. */
+  .archive:not(.is-admin) .document-row {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 0.9rem;
+    align-items: start;
+  }
+  .archive:not(.is-admin) .document-symbol {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .archive:not(.is-admin) .card-heading {
+    align-self: center;
+  }
+  .archive:not(.is-admin) .document-summary {
+    display: contents;
+  }
+  .archive:not(.is-admin) .document-summary > * {
+    grid-column: 1 / -1;
+  }
+  .archive:not(.is-admin) .document-summary > .card-heading {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .archive:not(.is-admin) .document-summary > .description,
+  .archive:not(.is-admin) .document-summary > .search-match,
+  .archive:not(.is-admin) .document-summary > .card-facts {
+    grid-column: 1 / -1;
+  }
+  .archive:not(.is-admin) .document-summary h2 {
+    margin: 0.1rem 0 0.15rem;
+  }
+  .archive:not(.is-admin) .document-summary .english-title {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .archive:not(.is-admin) .document-summary .description {
+    margin-top: 0.65rem;
+  }
+  .archive:not(.is-admin) .card-facts {
+    margin-top: 0.7rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line);
   }
   .document-summary {
     flex-basis: calc(100% - 52px - 1rem);
@@ -3861,7 +3948,7 @@ button.danger.solid:hover {
   font-size: 0.56rem;
 }
 .is-admin .cover-rule,
-.is-admin .cover-lang,
+.is-admin .cover-year,
 .is-admin .document-summary .description {
   display: none;
 }
@@ -3881,9 +3968,9 @@ button.danger.solid:hover {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.is-admin .document-summary small {
-  display: block;
-  margin-top: 0.1rem;
+.is-admin .card-facts {
+  margin-top: 0.15rem;
+  font-size: 0.74rem;
 }
 .is-admin .document-actions {
   flex: 0 0 auto;

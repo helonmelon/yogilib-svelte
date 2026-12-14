@@ -7,6 +7,7 @@
   import EmptyState from './EmptyState.svelte';
   import type { Snippet } from 'svelte';
   import { markParts } from '$lib/search-text';
+  import { languageLabel } from '$lib/languages';
   let {
     data,
     admin = false,
@@ -132,24 +133,41 @@
     {#each data.documents as doc}<article class="document-row">
         <div class="document-symbol" data-kind={coverKind(doc.category)} aria-hidden="true">
           <span class="cover-mark">{doc.category && doc.category !== allCategory ? doc.category : 'ग्रन्थ'}</span>
-          <span class="cover-rule"></span>
-          <span class="cover-lang">{doc.lang}</span>
+          {#if doc.orig_year}<span class="cover-rule"></span>
+            <span class="cover-year">{doc.orig_year}</span>{/if}
         </div>
         <div class="document-summary">
-          <span class="eyebrow">{$t(doc.category)} · {doc.lang}</span>
-          <h2>
-            <a href={docHref(doc.id)}>{@render marked(doc.title_np || doc.title)}</a>
-          </h2>
-          {#if doc.title_np}<p class="english-title">{@render marked(doc.title)}</p>{/if}
-          <p class="description">{@render marked(doc.description || '')}</p>
+          <div class="card-heading">
+            <span class="eyebrow">{$t(doc.category)}</span>
+            <h2>
+              <a href={docHref(doc.id)}>{@render marked(doc.title_np || doc.title)}</a>
+            </h2>
+            {#if doc.title_np}<p class="english-title">{@render marked(doc.title)}</p>{/if}
+          </div>
+          {#if doc.description}<p class="description">{@render marked(doc.description)}</p>{/if}
           {#if searching && doc.match}<blockquote class="search-match">
               <span class="match-label">{$t('In the text')}</span>
               {@render marked(doc.match)}
             </blockquote>{/if}
-          <small
-            >{doc.orig_author_np || doc.orig_author}
-            {doc.orig_year ? '· ' + doc.orig_year : ''}</small
-          >
+          <ul class="card-facts">
+            {#if doc.orig_author_np || doc.orig_author}<li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg
+                ><span class="sr-only">{$t('Author')}:</span>
+                <span class="card-author">{doc.orig_author_np || doc.orig_author}</span>
+              </li>{/if}
+            {#if doc.orig_year}<li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg
+                ><span class="sr-only">{$t('Original date')}:</span>
+                {doc.orig_year}
+              </li>{/if}
+            {#if doc.lang}<li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg
+                >{languageLabel(doc.lang, $t)}
+              </li>{/if}
+          </ul>
         </div>
         {#if admin}<div class="document-actions">
             <a class="button" href={`/document/${doc.id}/edit`}

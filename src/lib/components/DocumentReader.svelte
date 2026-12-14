@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { afterNavigate, goto, invalidateAll } from '$app/navigation';
   import { t, locale } from '$lib/i18n';
+  import { languageLabel as formatLanguages } from '$lib/languages';
   import { api, send, assetURL } from '$lib/client/api';
   import {
     canDelete,
@@ -80,21 +81,7 @@
     { value: '100%', label: 'Wide' },
   ];
   let matches: Range[] = [];
-  // Stored codes ("ne-en", "mixed") read as plain language names.
-  const languageNames: Record<string, string> = {
-    en: 'English',
-    ne: 'Nepali',
-    sa: 'Sanskrit',
-    hi: 'Hindi',
-    mixed: 'Mixed',
-    other: 'Other',
-  };
-  const languageLabel = (code: string) =>
-    (code || '')
-      .split(/[-+,\s]+/)
-      .filter(Boolean)
-      .map((part) => (languageNames[part.toLowerCase()] ? $t(languageNames[part.toLowerCase()]) : part))
-      .join(' + ');
+  const languageLabel = (code: string) => formatLanguages(code, $t);
   const scriptLabel = (script: string) =>
     script.toLowerCase() === 'mixed' ? $t('Mixed script') : script;
   function status(e: unknown) {

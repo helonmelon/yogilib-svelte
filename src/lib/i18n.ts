@@ -200,6 +200,10 @@ const added: Record<string, string> = {
   Reader: 'पाठक',
   Pages: 'पृष्ठहरू',
   'Sign out': 'बाहिर निस्कनुहोस्',
+  'Back to document': 'कागजातमा फर्कनुहोस्',
+  'Unsaved changes': 'परिवर्तन सुरक्षित भएको छैन',
+  'Saving keeps the previous version in history.': 'सुरक्षित गर्दा अघिल्लो संस्करण इतिहासमा रहन्छ।',
+  'Fields marked * are required.': '* चिह्न भएका क्षेत्र अनिवार्य छन्।',
 };
 export const t = derived(locale, (lang) => (key: string) => {
   const item = (catalog as Record<string, Record<string, string>>)[key];

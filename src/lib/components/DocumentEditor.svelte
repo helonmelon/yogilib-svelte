@@ -2,6 +2,7 @@
   import { onMount, untrack } from 'svelte';
   import { goto, invalidateAll } from '$app/navigation';
   import { t, dirty } from '$lib/i18n';
+  import { languageLabel } from '$lib/languages';
   import { api, send } from '$lib/client/api';
   import { categories, type ArchiveDocument } from '$lib/types';
   import { preetiToUnicode } from '$lib/converters/preeti-unicode';
@@ -45,6 +46,7 @@
     file = $state<File | null>(null),
     ready = $state(false),
     npMode = $state('unicode');
+  const languageCodes = ['ne', 'en', 'ne-en', 'sa', 'ne-sa', 'hi', 'mixed', 'other'];
   const labels: Record<string, string> = {
     title: 'Title',
     title_np: 'Nepali title',
@@ -196,7 +198,11 @@
 
 <section class="editor-page">
   <header class="editor-heading">
-    <span class="eyebrow">YOGILIB / CONTRIBUTE</span>
+    <a class="back-link" href={doc ? '/document/' + doc.id : '/'}
+      ><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"
+        ><path d="M19 12H5m6-6-6 6 6 6" /></svg
+      >{$t(doc ? 'Back to document' : 'Archive')}</a
+    >
     <h1>{$t(doc ? 'Edit document' : 'Upload document')}</h1>
     {#if doc}<p class="editor-subtitle">{doc.title_np || doc.title}</p>{/if}
   </header>
@@ -245,11 +251,10 @@
           ></label
         ><label
           >{$t('Language')}<select bind:value={form.lang}
-            >{#each [['en', 'English'], ['ne', 'नेपाली'], ['sa', 'संस्कृत'], ['ne-sa', 'नेपाली + संस्कृत'], ['mixed', 'Mixed'], ['other', 'Other']] as [v, l]}<option
-                value={v}>{l}</option
-              >{/each}{#if !['en', 'ne', 'sa', 'ne-sa', 'mixed', 'other'].includes(form.lang)}<option
-                value={form.lang}>{form.lang}</option
-              >{/if}</select
+            >{#each languageCodes as code}<option value={code}>{languageLabel(code, $t)}</option
+              >{/each}{#if !languageCodes.includes(form.lang)}<option value={form.lang}
+                  >{languageLabel(form.lang, $t)}</option
+                >{/if}</select
           ></label
         ><label
           >{$t('Script')}<input
@@ -419,7 +424,17 @@
         </div>
       </div>{/if}
     <div class="form-actions">
-      {#if error}<p class="error" role="alert">{$t(error)}</p>{/if}
+      {#if error}<p class="error" role="alert">{$t(error)}</p>{:else}<p
+          class="form-status"
+          class:unsaved={$dirty}
+        >
+          {#if $dirty}<span class="status-dot" aria-hidden="true"></span>{$t('Unsaved changes')}{:else if doc}<svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2" /></svg
+            >{$t('Saving keeps the previous version in history.')}{:else}{$t(
+              'Fields marked * are required.',
+            )}{/if}
+        </p>{/if}
       <a class="button" href={doc ? '/document/' + doc.id : '/'}
         >{$t('Cancel')}</a
       ><button class="primary" disabled={busy}

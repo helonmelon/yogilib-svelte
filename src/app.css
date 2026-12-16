@@ -3554,6 +3554,26 @@ main[aria-busy='true'] {
   .categories::-webkit-scrollbar {
     display: none;
   }
+  /* Fade the edge that has more chips past it, so the row reads as scrollable. */
+  .categories {
+    scroll-padding-inline: 1rem;
+    --fade: 2.75rem;
+  }
+  .categories.more-after {
+    mask-image: linear-gradient(to right, black calc(100% - var(--fade)), transparent);
+  }
+  .categories.more-before {
+    mask-image: linear-gradient(to right, transparent, black var(--fade));
+  }
+  .categories.more-before.more-after {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade),
+      black calc(100% - var(--fade)),
+      transparent
+    );
+  }
   .document-row {
     flex-wrap: wrap;
     padding: 1rem;

@@ -31,6 +31,27 @@
     अंश: 'excerpt',
   };
   const coverKind = (category: string) => kinds[category] ?? 'other';
+  // Category chips scroll sideways on phones: keep the chosen one in view
+  // and fade whichever edge has more chips beyond it.
+  let chips = $state<HTMLElement>();
+  let moreBefore = $state(false);
+  let moreAfter = $state(false);
+  function edges() {
+    if (!chips) return;
+    moreBefore = chips.scrollLeft > 4;
+    moreAfter = chips.scrollLeft + chips.clientWidth < chips.scrollWidth - 4;
+  }
+  $effect(() => {
+    data.category;
+    if (!chips) return;
+    const chosen = chips.querySelector<HTMLElement>('.chosen');
+    if (chosen && chips.scrollWidth > chips.clientWidth) {
+      const left = chosen.offsetLeft - (chips.clientWidth - chosen.offsetWidth) / 2;
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      chips.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'auto' });
+    }
+    edges();
+  });
   let deleting = $state<string | null>(null);
   let pendingDelete = $state<string | null>(null);
   async function deleteDocument(id: string) {
@@ -49,6 +70,8 @@
     }
   }
 </script>
+
+<svelte:window onresize={edges} />
 
 {#snippet search()}
   <form class="search" method="GET" role="search">
@@ -106,7 +129,7 @@
           <span class="eyebrow">{$t('Search results')}</span>
           <h1 class="search-title">“{data.query}”</h1>
         </div>{:else}<div>
-          <span class="eyebrow">{admin ? $t('Manage the whole archive') : 'YOGILIB / COLLECTION'}</span>
+          <span class="eyebrow">{admin ? $t('Manage the whole archive') : $t('The collection')}</span>
           <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
         </div>{/if}
       <div class="heading-side">
@@ -121,8 +144,17 @@
       </div>
     </div>
     {@render search()}{/if}
-  <nav class="categories" aria-label="Categories">
+  <nav
+    class="categories"
+    class:more-before={moreBefore}
+    class:more-after={moreAfter}
+    aria-label={$t('Categories')}
+    bind:this={chips}
+    onscroll={edges}
+  >
     {#each categories as cat}<a
+        data-sveltekit-noscroll
+        data-sveltekit-keepfocus
         class:chosen={cat === data.category}
         aria-current={cat === data.category ? 'true' : undefined}
         href={`?cat=${encodeURIComponent(cat)}&q=${encodeURIComponent(data.query || '')}`}

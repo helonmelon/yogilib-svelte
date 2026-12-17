@@ -17,7 +17,8 @@
   const filtered = $derived(data.category && data.category !== allCategory);
   // The public landing view gets an introduction; search results and the
   // dashboard stay compact so results sit at the top.
-  const hero = $derived(!admin && !data.query && !data.offset);
+  // A chosen category puts its works first instead of the introduction.
+  const hero = $derived(!admin && !data.query && !data.offset && !filtered);
   // Public search results get their own heading and highlighted matches.
   const searching = $derived(!admin && !!data.query);
   const docHref = (id: string) =>
@@ -130,7 +131,7 @@
           <h1 class="search-title">“{data.query}”</h1>
         </div>{:else}<div>
           <span class="eyebrow">{admin ? $t('Manage the whole archive') : $t('The collection')}</span>
-          <h1>{$t(admin ? 'Dashboard' : 'Archive')}</h1>
+          <h1>{admin ? $t('Dashboard') : filtered ? $t(data.category) : $t('Archive')}</h1>
         </div>{/if}
       <div class="heading-side">
         <span class="count">{data.total} {$t(data.total === 1 ? 'Work' : 'Works')}</span>
@@ -153,7 +154,7 @@
     onscroll={edges}
   >
     {#each categories as cat}<a
-        data-sveltekit-noscroll
+        data-sveltekit-noscroll={admin || (filtered && cat !== allCategory) ? '' : 'off'}
         data-sveltekit-keepfocus
         class:chosen={cat === data.category}
         aria-current={cat === data.category ? 'true' : undefined}
@@ -170,7 +171,7 @@
         </div>
         <div class="document-summary">
           <div class="card-heading">
-            <span class="eyebrow">{$t(doc.category)}</span>
+            {#if !filtered || admin}<span class="eyebrow">{$t(doc.category)}</span>{/if}
             <h2>
               <a href={docHref(doc.id)}>{@render marked(doc.title_np || doc.title)}</a>
             </h2>

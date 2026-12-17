@@ -2556,6 +2556,10 @@ html[lang='ne'] .composer-label {
   position: relative;
 }
 .editor-shell .ql-toolbar.ql-snow {
+  /* Stays in reach while writing long text. */
+  position: sticky;
+  top: var(--header-h);
+  z-index: 4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2645,6 +2649,40 @@ html[lang='ne'] .composer-label {
 .ql-editor.ql-blank::before {
   left: 1.3rem;
   color: var(--placeholder);
+}
+/* Phones: the everyday tools only, in two rows instead of four. Font, size,
+   sub/superscript, highlight, checklists, indents and code blocks stay on
+   larger screens. */
+@media (max-width: 700px) {
+  .editor-shell .ql-toolbar.ql-snow {
+    top: 0;
+    padding: 0.35rem 0.4rem;
+  }
+  .editor-shell .ql-toolbar.ql-snow .ql-formats:nth-child(2),
+  .editor-shell .ql-toolbar.ql-snow .ql-formats:nth-child(5),
+  .editor-shell .ql-toolbar .ql-background,
+  .editor-shell .ql-toolbar .ql-list[value='check'],
+  .editor-shell .ql-toolbar .ql-indent,
+  .editor-shell .ql-toolbar .ql-code-block {
+    display: none;
+  }
+  .editor-shell .ql-toolbar.ql-snow .ql-formats {
+    padding-right: 0.25rem;
+    margin-right: 0.25rem;
+  }
+  .editor-shell .ql-toolbar button {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+  .ql-editor {
+    min-height: 260px;
+    padding: 0.95rem 1rem;
+    font-size: 17px;
+  }
+  .ql-editor.ql-blank::before {
+    left: 1rem;
+  }
 }
 .editor-skeleton {
   display: grid;

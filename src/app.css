@@ -407,7 +407,8 @@ select:focus {
   box-shadow: var(--ring);
 }
 button:focus-visible,
-a:focus-visible {
+a:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -835,6 +836,18 @@ html[lang='ne'] .reader-tools h2 {
   position: absolute;
   inset: 0;
   border-radius: inherit;
+}
+/* The title link covers the card, so show its keyboard focus on the card. */
+.document-summary h2 a:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.document-row:has(h2 a:focus-visible) {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .document-row:hover .document-summary h2 a {
   color: var(--accent-text);
@@ -1459,7 +1472,8 @@ html[lang='ne'] .home-hero h1 {
   text-transform: uppercase;
   color: var(--eyebrow);
   cursor: pointer;
-  padding: 0.4rem 0 0.8rem;
+  padding: 0.4rem 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
 }
 .contents summary::-webkit-details-marker {
   display: none;
@@ -1505,6 +1519,17 @@ html[lang='ne'] .home-hero h1 {
 }
 .contents a.sub {
   padding-left: 1.6rem;
+}
+/* The list scrolls, which would clip an outside ring: draw focus inside. */
+.contents summary:focus-visible {
+  outline-offset: -2px;
+}
+.contents a:focus-visible {
+  outline: none;
+  border-left-color: var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 .reader-main > :not(.reading-columns, .reading-progress),
 .reading-columns:not(.split) {
@@ -1762,6 +1787,10 @@ html[lang='ne'] .home-hero h1 {
 .document-body h3:hover > .passage-link,
 .passage-link:focus {
   opacity: 1;
+}
+.document-body .passage-link:focus-visible {
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 .document-body [id] {
   scroll-margin-top: calc(var(--header-h) + 1rem);
@@ -3293,7 +3322,8 @@ main[aria-busy='true'] {
     border-radius: var(--radius);
   }
   .contents summary {
-    padding: 0.55rem 0;
+    padding: 0.55rem 0.6rem;
+    margin-inline: -0.6rem;
   }
   .contents nav {
     max-height: 45vh;
@@ -3585,8 +3615,9 @@ main[aria-busy='true'] {
   .categories {
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin: 1rem -1rem 1.5rem;
-    padding: 0 1rem 0.2rem;
+    /* Vertical room so a chip's focus ring isn't clipped by the scroller. */
+    margin: 0.7rem -1rem 1.2rem;
+    padding: 0.3rem 1rem 0.5rem;
     scrollbar-width: none;
   }
   .categories::-webkit-scrollbar {
@@ -3950,6 +3981,12 @@ button.danger.solid:hover {
 .account-item:hover:not(:disabled) {
   background: var(--hover-bg);
   color: var(--brown);
+}
+/* Inside the panel, so the ring never spills past its edge. */
+.account-pages a:focus-visible,
+.account-item:focus-visible {
+  outline-offset: -2px;
+  background: var(--hover-bg);
 }
 .account-pages a.active {
   background: var(--accent-soft);

@@ -82,8 +82,11 @@
   function toggleMenu() {
     menuOpen = !menuOpen;
     if (menuOpen)
+      // First visible item: the page links are hidden on wider screens.
       requestAnimationFrame(() =>
-        menuPanel?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true }),
+        [...(menuPanel?.querySelectorAll<HTMLElement>('a, button') ?? [])]
+          .find((item) => item.getClientRects().length)
+          ?.focus({ preventScroll: true }),
       );
   }
   function closeMenu(returnFocus = false) {

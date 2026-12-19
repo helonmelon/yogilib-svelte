@@ -1141,7 +1141,7 @@ html[lang='ne'] .home-hero h1 {
   align-items: stretch;
   gap: 0;
   max-width: 980px;
-  margin: 3.5rem auto 0;
+  margin: 2.5rem auto 0;
   padding: 0 2rem;
 }
 .auth-aside {
@@ -1401,25 +1401,85 @@ html[lang='ne'] .home-hero h1 {
   font-weight: 600;
   letter-spacing: 0.02em;
 }
+/* Sample-data roles: one grouped list, each row shaped like .auth-option. */
 .demo-roles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
 }
 .demo-role {
+  justify-content: flex-start;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.6rem 0.95rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  transition: background-color var(--fast) var(--ease);
+}
+.demo-role + .demo-role {
+  border-top: 1px solid var(--line);
+}
+.demo-role:hover:not(:disabled) {
+  background: var(--surface-warm);
+}
+.demo-role:active:not(:disabled) {
+  transform: none;
+  background: var(--accent-soft);
+}
+.demo-role:focus-visible {
+  outline-offset: -2px;
+  border-radius: calc(var(--radius) - 1px);
+}
+.demo-role[aria-busy='true'] {
+  opacity: 1;
+  background: var(--surface-warm);
+}
+.demo-role-icon {
   display: grid;
-  align-content: center;
-  justify-content: stretch;
-  justify-items: center;
-  gap: 0.15rem;
-  padding: 0.75rem 0.6rem;
-  text-align: center;
+  place-items: center;
+  flex: none;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.demo-role-icon svg,
+.demo-role-arrow {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.demo-role-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.05rem;
 }
 .demo-role strong {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+  font-size: 0.9rem;
   font-weight: 600;
+}
+.demo-role-arrow {
+  flex: none;
+  color: var(--muted);
+  transition:
+    transform var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+.demo-role:hover:not(:disabled) .demo-role-arrow {
+  transform: translateX(3px);
+  color: var(--accent-text);
 }
 .spinner.dark {
   border-color: rgb(168 66 23 / 25%);
@@ -3466,14 +3526,6 @@ main[aria-busy='true'] {
     display: block;
     margin: 1rem auto 0;
     padding: 0 1rem;
-  }
-  .demo-roles {
-    grid-template-columns: 1fr;
-  }
-  .demo-role {
-    justify-items: start;
-    padding: 0.65rem 0.9rem;
-    text-align: left;
   }
   .auth-aside {
     min-height: 0;

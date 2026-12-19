@@ -9,10 +9,26 @@
     error = $state(''),
     busy = $state(''),
     reveal = $state(false);
+  // Each icon is the path data of a 24×24 stroke svg.
   const roles = [
-    { role: 'viewer', label: 'Explore as reader', hint: 'Read and keep notes' },
-    { role: 'uploader', label: 'Explore as uploader', hint: 'Add and edit documents' },
-    { role: 'admin', label: 'Explore as admin', hint: 'Manage the whole archive' },
+    {
+      role: 'viewer',
+      label: 'Explore as reader',
+      hint: 'Read and keep notes',
+      icon: ['M12 6.5C10.2 5.2 7.6 4.5 4 4.5v13c3.6 0 6.2.7 8 2 1.8-1.3 4.4-2 8-2v-13c-3.6 0-6.2.7-8 2z', 'M12 6.5v13'],
+    },
+    {
+      role: 'uploader',
+      label: 'Explore as uploader',
+      hint: 'Add and edit documents',
+      icon: ['M12 15V4m-4.5 4.5L12 4l4.5 4.5', 'M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4'],
+    },
+    {
+      role: 'admin',
+      label: 'Explore as admin',
+      hint: 'Manage the whole archive',
+      icon: ['M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6z', 'm9 12 2 2 4-4'],
+    },
   ];
   async function submit(role?: string) {
     busy = role || 'form';
@@ -80,10 +96,19 @@
           <small>{$t('Try the app with sample data — no password needed.')}</small>
         </div>
         <div class="demo-roles">
-          {#each roles as r}<button class="demo-role" disabled={!!busy} onclick={() => submit(r.role)}
-              ><strong
-                >{#if busy === r.role}<span class="spinner dark" aria-hidden="true"></span>{/if}{$t(r.label)}</strong
-              ><small>{$t(r.hint)}</small></button
+          {#each roles as r}<button
+              type="button"
+              class="demo-role"
+              aria-busy={busy === r.role}
+              disabled={!!busy}
+              onclick={() => submit(r.role)}
+              ><span class="demo-role-icon" aria-hidden="true"
+                >{#if busy === r.role}<span class="spinner dark"></span>{:else}<svg viewBox="0 0 24 24"
+                    >{#each r.icon as d}<path {d} />{/each}</svg
+                  >{/if}</span
+              ><span class="demo-role-text"><strong>{$t(r.label)}</strong><small>{$t(r.hint)}</small></span
+              ><svg class="demo-role-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg
+            ></button
             >{/each}
         </div>
       </div>{/if}

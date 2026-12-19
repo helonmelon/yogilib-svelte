@@ -68,6 +68,8 @@
   }
   // Account menu: one place for the signed-in person's pages, sync and sign-out.
   let menuOpen = $state(false);
+  // The sign-in pages are the destination of the Login button, so it would only repeat itself there.
+  const onAuthPage = $derived(/^\/(contributor-)?login\/?$/.test($page.url.pathname));
   let menuButton = $state<HTMLButtonElement>();
   let menuPanel = $state<HTMLDivElement>();
   const roleLabel = $derived(
@@ -300,7 +302,7 @@
               >
             </div>
           </div>{/if}
-      </div>{:else}<a class="button login-link" href="/login">{$t('Login')}</a>{/if}
+      </div>{:else if !onAuthPage}<a class="button login-link" href="/login">{$t('Login')}</a>{/if}
   </div>
 </header>
 {#if notice}<div class="notice" role="status">
